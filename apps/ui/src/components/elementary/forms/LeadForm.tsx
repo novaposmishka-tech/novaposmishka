@@ -14,6 +14,7 @@ import { AppForm } from "@/components/forms/AppForm"
 import { Button } from "@/components/ui/button"
 import { trackEvent } from "@/lib/analytics"
 import { readError } from "@/lib/http"
+import { forgetLeadTrigger, readLeadSource } from "@/lib/lead-source"
 import { cn } from "@/lib/styles"
 
 /**
@@ -72,7 +73,9 @@ export function LeadForm({
       const response = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        // The page and the button that led here go with it, for the clinic's
+        // message; see lead-source.ts.
+        body: JSON.stringify({ ...values, source: readLeadSource() }),
       })
 
       if (!response.ok) {
@@ -80,6 +83,7 @@ export function LeadForm({
         throw new Error(body.error ?? t("error"))
       }
 
+      forgetLeadTrigger()
       form.reset()
       onStatusChange?.("sent")
       // The clinic's main conversion, under GA4's own name for it.

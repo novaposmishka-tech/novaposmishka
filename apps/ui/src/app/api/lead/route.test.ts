@@ -64,7 +64,9 @@ describe("POST /api/lead", () => {
     process.env.TELEGRAM_CHAT_ID = "chat-id"
 
     isProductionMock.mockReturnValue(true)
-    getEnvVarMock.mockReturnValue("production")
+    getEnvVarMock.mockImplementation((name: string) =>
+      name === "APP_PUBLIC_URL" ? "https://novaposmishka.dental" : "production"
+    )
     fetchMock.mockResolvedValue(Response.json({ ok: true }))
   })
 
@@ -143,6 +145,172 @@ describe("POST /api/lead", () => {
 
     expect(response.status).toBe(502)
     expect(logErrorMock).toHaveBeenCalled()
+  })
+
+  it("names the page and the button that led to the form", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        source: {
+          path: "/?utm_source=instagram",
+          title: "Нова Посмішка",
+          trigger: {
+            label: "Записатися на консультацію",
+            location: "page",
+            section: "Імплантація зубів",
+            path: "/poslugy/implantatsiia",
+            title: "Імплантація",
+          },
+        },
+      })
+    )
+
+    const text = sentText(fetchMock)
+    expect(text).toContain(
+      '<a href="https://novaposmishka.dental/?utm_source=instagram">Нова Посмішка</a>'
+    )
+    expect(text).toContain("натиснув «Записатися на консультацію»")
+    expect(text).toContain("блок «Імплантація зубів»")
+    expect(text).toContain(
+      'на сторінці <a href="https://novaposmishka.dental/poslugy/implantatsiia">Імплантація</a>'
+    )
+  })
+
+  it("names a known place and leaves out a press on the same page", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        source: {
+          path: "/likari",
+          title: "Лікарі",
+          trigger: {
+            label: "Записатись",
+            location: "header",
+            path: "/likari",
+            title: "Лікарі",
+          },
+        },
+      })
+    )
+
+    const text = sentText(fetchMock)
+    expect(text).toContain("натиснув «Записатись» — шапка сайту")
+    expect(text).not.toContain("на сторінці")
+  })
+
+  it("says the visitor scrolled down when no button was pressed", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        source: { path: "/", title: "Нова Посмішка" },
+      })
+    )
+
+    expect(sentText(fetchMock)).toContain("сам догортав до форми")
+  })
+
+  it.each([
+    ["a backslash", String.raw`/\evil.example/login`],
+    ["a tab", "/\t/evil.example/login"],
+    ["a newline", "/\n/evil.example/login"],
+    ["a protocol-relative path", "//evil.example/login"],
+  ])("never links to another site through %s", async (_case, path) => {
+    const response = await POST(
+      request({
+        phone: "+380671234567",
+        source: {
+          path,
+          title: "Нова Посмішка",
+          trigger: {
+            label: "Записатись",
+            location: "header",
+            path,
+            title: "Нова Посмішка",
+          },
+        },
+      })
+    )
+
+    expect(response.status).toBe(200)
+
+    const text = sentText(fetchMock)
+    expect(text).toContain("+380671234567")
+    expect(text).not.toContain("evil.example")
+  })
+
+  it("links to the configured site, not the host the request names", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        source: { path: "/likari", title: "Лікарі" },
+      })
+    )
+
+    const text = sentText(fetchMock)
+    expect(text).toContain('href="https://novaposmishka.dental/likari"')
+    expect(text).not.toContain("localhost")
+  })
+
+  it("drops an overlong query but keeps the page and the press", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        source: {
+          path: `/?utm_source=facebook&fbclid=${"x".repeat(900)}`,
+          title: "Нова Посмішка",
+          trigger: {
+            label: "Записатись",
+            location: "header",
+            path: "/",
+            title: "Нова Посмішка",
+          },
+        },
+      })
+    )
+
+    const text = sentText(fetchMock)
+    expect(text).toContain('href="https://novaposmishka.dental/"')
+    expect(text).not.toContain("fbclid")
+    expect(text).toContain("натиснув «Записатись» — шапка сайту")
+  })
+
+  it("keeps the press when the page cannot be read", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        source: {
+          path: "not-a-path",
+          title: "x",
+          trigger: {
+            label: "Записатись",
+            location: "header",
+            path: "/likari",
+            title: "Лікарі",
+          },
+        },
+      })
+    )
+
+    const text = sentText(fetchMock)
+    expect(text).not.toContain("Сторінка")
+    expect(text).toContain("натиснув «Записатись» — шапка сайту")
+    expect(text).toContain("Лікарі")
+  })
+
+  it("keeps the lead when its source is malformed", async () => {
+    const response = await POST(
+      request({
+        phone: "+380671234567",
+        source: { path: "//evil.example/x", title: "x" },
+      })
+    )
+
+    expect(response.status).toBe(200)
+
+    const text = sentText(fetchMock)
+    expect(text).toContain("+380671234567")
+    expect(text).not.toContain("evil.example")
+    expect(text).not.toContain("Сторінка")
   })
 
   it("rate limits a single IP after five submissions in the window", async () => {
