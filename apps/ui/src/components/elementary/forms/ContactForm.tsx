@@ -60,13 +60,7 @@ export function ContactForm({
           label={t("email")}
           placeholder={t("emailPlaceholder")}
         />
-        <AppTextArea
-          name="message"
-          type="text"
-          required
-          label={t("message")}
-          aria-label="contact-message"
-        />
+        <AppTextArea name="message" required label={t("message")} />
       </AppForm>
       <div className="flex w-full flex-col gap-4">
         {gdpr?.href && (
