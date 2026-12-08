@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test"
  * The CTA block replaces the clinic's pitch — and the fields with it — once the
  * form has been submitted, rather than a toast that is gone before it is read.
  * The design draws both outcomes that way: a mark, a line saying what happened,
- * and one button under it. What that button does follows the outcome: home
- * after a send that worked, back to the filled-in form after one that did not.
+ * and, after a send that did not go through, one button back to the filled-in
+ * form. A send that worked ends at the thank-you, with nothing to press.
  *
  * The success path is driven by a stubbed response: Telegram is not configured
  * in this environment, so a real submission always fails.
@@ -21,7 +21,9 @@ test.describe("Lead form outcome", () => {
     )
 
     await page.goto("/")
-    const block = page.locator("#lead-form-section")
+    // The card, not the booking anchor: that moves from the fields to the
+    // outcome once the form is sent.
+    const block = page.getByTestId("lead-form-block")
 
     // The button only becomes a submit button once React owns the form.
     const submit = block.locator("button[data-hydrated]")
@@ -33,7 +35,7 @@ test.describe("Lead form outcome", () => {
     await expect(block.getByRole("heading")).toHaveText(
       "Дякуємо, ваш запит надіслано!"
     )
-    await expect(block.getByRole("link", { name: /головну/ })).toBeVisible()
+    await expect(block.getByRole("link")).toHaveCount(0)
     // Nothing is left to fill in: the request is with the clinic.
     await expect(block.locator("input[name=phone]")).toBeHidden()
   })
@@ -50,7 +52,9 @@ test.describe("Lead form outcome", () => {
     )
 
     await page.goto("/")
-    const block = page.locator("#lead-form-section")
+    // The card, not the booking anchor: that moves from the fields to the
+    // outcome once the form is sent.
+    const block = page.getByTestId("lead-form-block")
 
     // The button only becomes a submit button once React owns the form.
     const submit = block.locator("button[data-hydrated]")

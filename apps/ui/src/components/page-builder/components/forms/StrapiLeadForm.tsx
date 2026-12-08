@@ -14,13 +14,15 @@ export function StrapiLeadForm({
   readonly phones?: readonly string[]
 }) {
   return (
-    // Gradient/1 on a 50px radius at desktop, where the frame insets it on
-    // the 1320 grid; a square full-bleed band on a phone.
-    <div className="lg:mx-auto lg:w-full lg:max-w-360 lg:px-15">
+    // Gradient/1 on a 50px radius, inset by the page's gutter: on the 1320
+    // grid at desktop, and a card of the same shape on a phone rather than a
+    // square band from edge to edge.
+    <div className="px-3.75 md:px-15 lg:mx-auto lg:w-full lg:max-w-360">
       <LeadFormBlock
         anchorId={LEAD_FORM_ANCHOR.slice(1)}
         title={component.title}
-        description={component.description}
+        // The block's description is not shown: the heading and the fields
+        // say enough, and the sentence pushed the fields down a screen.
         gdpr={{
           href: component.gdpr?.href ?? undefined,
           label: component.gdpr?.label ?? undefined,

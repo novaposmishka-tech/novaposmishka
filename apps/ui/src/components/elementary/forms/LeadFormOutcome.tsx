@@ -8,20 +8,19 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 
-import AppLink from "@/components/elementary/AppLink"
 import { Typography } from "@/components/typography"
 import { contactHref } from "@/lib/contacts"
 import { cn } from "@/lib/styles"
 
 export type LeadFormStatus = "idle" | "sent" | "failed"
 
-/** The frame's one button under the message: outlined teal on the dark card. */
+/** The button under a failed send's message: outlined teal on the dark card. */
 const ACTION =
   "border-brand-teal text-brand-inverted hover:bg-brand-teal flex h-10.5 w-full items-center justify-center gap-1.5 rounded-[30px] border bg-transparent px-5 text-base/5.5 font-semibold transition-colors lg:h-12.5 lg:w-fit lg:px-7.5"
 
 /**
  * What the design puts in place of the form once it has been submitted: a
- * mark, a line saying what happened, and the way back.
+ * mark, a line saying what happened, and — after a failed send — another go.
  *
  * The fields go rather than staying greyed out — the frame draws the outcome
  * alone, and a form still standing after a successful send invites a second
@@ -40,7 +39,8 @@ export function LeadFormOutcome({
    * Hands the form back with everything still typed in it. The frame drew
    * these states as pages of their own, where going home is the way out; in a
    * block at the foot of a page the reader is already where they wanted to be,
-   * and what a failed send owes them is another go at it.
+   * so a sent request ends at the thank-you, with nothing to press; what a
+   * failed send owes them is another go at it.
    */
   readonly onRetry?: () => void
   readonly className?: string
@@ -101,7 +101,7 @@ export function LeadFormOutcome({
         </ul>
       )}
 
-      {onRetry ? (
+      {onRetry && (
         <button
           type="button"
           onClick={onRetry}
@@ -110,11 +110,6 @@ export function LeadFormOutcome({
           <ArrowLeft aria-hidden className="size-5" />
           {t("retry")}
         </button>
-      ) : (
-        <AppLink href="/" variant="outline" className={ACTION}>
-          <ArrowLeft aria-hidden className="size-5" />
-          {t("backHome")}
-        </AppLink>
       )}
     </div>
   )
