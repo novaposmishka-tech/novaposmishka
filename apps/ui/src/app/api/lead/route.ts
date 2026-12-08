@@ -4,6 +4,7 @@ import { z } from "zod"
 import { getEnvVar } from "@/lib/env-vars"
 import { isProduction } from "@/lib/general-helpers"
 import { logError, logger } from "@/lib/logging"
+import { isPhoneNumber } from "@/lib/phone"
 
 /**
  * Receives a consultation request from the site's lead form and forwards it to
@@ -18,7 +19,10 @@ import { logError, logger } from "@/lib/logging"
  */
 const leadSchema = z.object({
   name: z.string().trim().max(100).optional(),
-  phone: z.string().trim().min(6).max(30),
+  // The same check the form makes; see phone.ts.
+  phone: z.string().trim().max(30).refine(isPhoneNumber),
+  // Optional: what the visitor wants, or when to call.
+  comment: z.string().trim().max(500).optional(),
   // Honeypot: a real person leaves this empty; bots fill every field. It is
   // accepted by the schema on purpose — rejecting it here would answer 400 and
   // tell the bot which field gave it away.
@@ -246,6 +250,8 @@ function buildMessage(lead: Lead, origin: string): string {
     "",
     `<b>Ім'я:</b> ${lead.name ? esc(lead.name) : "—"}`,
     `<b>Телефон:</b> ${esc(lead.phone)}`,
+    // Left out when empty: a dash would read as something to look at.
+    ...(lead.comment ? [`<b>Коментар:</b> ${esc(lead.comment)}`] : []),
     ...(sourceLines.length > 0 ? ["", ...sourceLines] : []),
   ].join("\n")
 }

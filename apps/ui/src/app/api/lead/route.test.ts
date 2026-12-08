@@ -77,6 +77,24 @@ describe("POST /api/lead", () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ["letters", "call me maybe"],
+    ["a plus inside", "093+7620500"],
+    ["too many digits", "+3809376205001234"],
+  ])("rejects a phone with %s", async (_case, phone) => {
+    const response = await POST(request({ phone }))
+
+    expect(response.status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("takes a phone written with brackets, dashes and spaces", async () => {
+    const response = await POST(request({ phone: "+38 (093) 762-05-00" }))
+
+    expect(response.status).toBe(200)
+    expect(sentText(fetchMock)).toContain("+38 (093) 762-05-00")
+  })
+
   it("rejects a malformed body without throwing", async () => {
     const response = await POST(request("not-json"))
 
@@ -113,6 +131,33 @@ describe("POST /api/lead", () => {
     const text = sentText(fetchMock)
     expect(text).toContain("Іван")
     expect(text).toContain("+380671234567")
+  })
+
+  it("passes the comment on, escaped", async () => {
+    await POST(
+      request({
+        phone: "+380671234567",
+        comment: "Болить зуб <знизу>, краще після 18:00",
+      })
+    )
+
+    expect(sentText(fetchMock)).toContain(
+      "<b>Коментар:</b> Болить зуб &lt;знизу&gt;, краще після 18:00"
+    )
+  })
+
+  it("leaves the comment line out when there is none", async () => {
+    await POST(request({ phone: "+380671234567", comment: " ".repeat(3) }))
+
+    expect(sentText(fetchMock)).not.toContain("Коментар")
+  })
+
+  it("rejects a comment past the limit", async () => {
+    const response = await POST(
+      request({ phone: "+380671234567", comment: "x".repeat(501) })
+    )
+
+    expect(response.status).toBe(400)
   })
 
   it("shows a dash instead of the name when none was given", async () => {
