@@ -42,7 +42,16 @@ export default function StrapiPageView({ params, searchParams }: Props) {
     <>
       <StrapiStructuredData structuredData={data?.seo?.structuredData} />
 
-      <main className={cn("flex w-full flex-col overflow-hidden")}>
+      {/* Clipped rather than hidden: a hidden overflow would make the main a
+          scroll container, and the menus that stay in view as the page
+          scrolls (the prices page's) would stay put with it instead. A
+          browser without clip (Safari before 16) still hides it, so nothing
+          spills sideways there; only those menus scroll away with the page. */}
+      <main
+        className={cn(
+          "flex w-full flex-col overflow-hidden supports-[overflow:clip]:overflow-clip"
+        )}
+      >
         {/* The design puts the trail inside the hero, over the photograph, so
             a page that opens on one hands it down instead of drawing it here.
             Anything else keeps it above the content, where it used to be. */}

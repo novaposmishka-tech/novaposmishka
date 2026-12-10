@@ -16,6 +16,7 @@ import StrapiHeadingWithCTAButton from "@/components/page-builder/components/sec
 import StrapiHero from "@/components/page-builder/components/sections/StrapiHero"
 import StrapiImageWithCTAButton from "@/components/page-builder/components/sections/StrapiImageWithCTAButton"
 import StrapiMap from "@/components/page-builder/components/sections/StrapiMap"
+import StrapiPriceCatalog from "@/components/page-builder/components/sections/StrapiPriceCatalog"
 import StrapiPriceList from "@/components/page-builder/components/sections/StrapiPriceList"
 import StrapiResults from "@/components/page-builder/components/sections/StrapiResults"
 import StrapiServiceExplorer from "@/components/page-builder/components/sections/StrapiServiceExplorer"
@@ -61,6 +62,7 @@ export const PageContentComponents: Partial<
   "sections.results": StrapiResults,
   "sections.map": StrapiMap,
   "sections.price-list": StrapiPriceList,
+  "sections.price-catalog": StrapiPriceCatalog,
   "sections.video-reviews": StrapiVideoReviews,
   "sections.services": StrapiServices,
   "sections.service-explorer": StrapiServiceExplorer,
