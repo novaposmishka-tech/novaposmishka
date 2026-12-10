@@ -319,5 +319,28 @@
   "llms": {
     "contacts": "Контакти",
     "other": "Інші сторінки"
+  },
+  "prices": {
+    "currency": "ГРН",
+    "details": "Детальніше",
+    "searchTitle": "Пошук по прайсу",
+    "searchLabel": "Пошук послуги в прайсі",
+    "searchPlaceholder": "Назва послуги, наприклад «коронка» або «чистка»",
+    "searchPlaceholderShort": "Назва послуги…",
+    "total": "{count, plural, one {# послуга} few {# послуги} other {# послуг}} у {directions, plural, one {# напрямку} other {# напрямках}}",
+    "found": "Знайдено {found} з {total}",
+    "nothingFound": "Нічого не знайдено",
+    "reset": "Скинути",
+    "helpTitle": "Не знайшли послугу?",
+    "helpText": "Зателефонуйте або залиште заявку",
+    "callLabel": "Зателефонувати {phone}",
+    "book": "Записатися",
+    "directions": "Напрямки",
+    "commonName": "Загальні послуги",
+    "moreAboutCommon": "Усі послуги",
+    "categories": "Розділи напрямку",
+    "moreAboutDirection": "Детальніше про напрямок",
+    "empty": "Нічого не знайдено. Зателефонуйте — підкажемо:",
+    "toTop": "Нагору"
   }
 }

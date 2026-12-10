@@ -7,6 +7,7 @@ import type { Locale } from "next-intl"
 
 import type { DirectionEntry } from "@/lib/directions"
 import { logNonBlockingError } from "@/lib/logging"
+import type { PriceCategoryEntry } from "@/lib/prices"
 import { PublicStrapiClient } from "@/lib/strapi-api"
 import type { CaseItem } from "@/lib/works"
 import type { CustomFetchOptions } from "@/types/general"
@@ -300,6 +301,42 @@ export async function fetchDirections() {
     return response.data as unknown as DirectionEntry[]
   } catch (e: unknown) {
     rethrow("Error fetching directions", e)
+  }
+}
+
+/**
+ * The whole price list: every category with its lines, the direction it
+ * belongs to and the procedure page its heading links to. Read under the
+ * pages' tag, as the prices are only ever shown on pages.
+ */
+export async function fetchPriceCatalog() {
+  try {
+    const response = await PublicStrapiClient.fetchAll(
+      "api::price-category.price-category",
+      {
+        fields: ["name", "linkLabel", "order"],
+        sort: ["order:asc", "id:asc"],
+        populate: {
+          direction: {
+            fields: ["name", "description", "pricesTitle", "order"],
+            populate: { icon: IMAGE, page: { fields: ["fullPath"] } },
+          },
+          subdirection: {
+            fields: ["name"],
+            populate: { page: { fields: ["fullPath"] } },
+          },
+          prices: {
+            fields: ["name", "amount", "amountTo", "order"],
+            sort: ["order:asc", "id:asc"],
+          },
+        },
+      } as never,
+      cmsCache(undefined, [PAGE_TAG])
+    )
+
+    return response.data as unknown as PriceCategoryEntry[]
+  } catch (e: unknown) {
+    rethrow("Error fetching the price list", e)
   }
 }
 
