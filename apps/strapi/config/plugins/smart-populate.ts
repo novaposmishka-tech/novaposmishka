@@ -47,6 +47,18 @@ const populateOverrides = [
     },
   },
   {
+    // The prices a procedure's table picks, each with the category whose
+    // heading it is shown under.
+    componentUid: "sections.price-list",
+    mergeWithGeneratedPopulate: true,
+    overridePopulate: {
+      prices: {
+        fields: ["name", "amount", "amountTo", "order"],
+        populate: { category: { fields: ["name", "order"] } },
+      },
+    },
+  },
+  {
     componentUid: "shared.case-stage",
     mergeWithGeneratedPopulate: true,
     overridePopulate: { doctor: doctorSignature },

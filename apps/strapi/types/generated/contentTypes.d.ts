@@ -494,6 +494,11 @@ export interface ApiDirectionDirection extends Struct.CollectionTypeSchema {
       Schema.Attribute.Unique
     order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>
     page: Schema.Attribute.Relation<"oneToOne", "api::page.page">
+    priceCategories: Schema.Attribute.Relation<
+      "oneToMany",
+      "api::price-category.price-category"
+    >
+    pricesTitle: Schema.Attribute.String
     subdirections: Schema.Attribute.Relation<
       "oneToMany",
       "api::subdirection.subdirection"
@@ -769,6 +774,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
         "utilities.ck-editor-text",
         "utilities.tip-tap-rich-text",
         "sections.price-list",
+        "sections.price-catalog",
         "sections.map",
         "sections.symptoms",
         "sections.steps",
@@ -816,6 +822,80 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
           localized: true
         }
       }>
+    updatedAt: Schema.Attribute.DateTime
+    updatedBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
+      Schema.Attribute.Private
+  }
+}
+
+export interface ApiPriceCategoryPriceCategory
+  extends Struct.CollectionTypeSchema {
+  collectionName: "price_categories"
+  info: {
+    description: "One table of the clinic's price list (Пломбування, Коронки та вініри…), under the direction it belongs to. A category with no direction is one every direction shares, such as the consultations and the scans. The procedure, where there is one, is the page the table's heading links to. Its prices are the Price entries filed under it; the prices page and the direction's page show them all."
+    displayName: "Price category"
+    pluralName: "price-categories"
+    singularName: "price-category"
+  }
+  options: {
+    draftAndPublish: false
+  }
+  attributes: {
+    createdAt: Schema.Attribute.DateTime
+    createdBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
+      Schema.Attribute.Private
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    direction: Schema.Attribute.Relation<"manyToOne", "api::direction.direction">
+    linkLabel: Schema.Attribute.String
+    localizations: Schema.Attribute.Relation<
+      "oneToMany",
+      "api::price-category.price-category"
+    > &
+      Schema.Attribute.Private
+    name: Schema.Attribute.String & Schema.Attribute.Required
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>
+    prices: Schema.Attribute.Relation<"oneToMany", "api::price.price">
+    publishedAt: Schema.Attribute.DateTime
+    updatedAt: Schema.Attribute.DateTime
+    updatedBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
+      Schema.Attribute.Private
+    subdirection: Schema.Attribute.Relation<
+      "manyToOne",
+      "api::subdirection.subdirection"
+    >
+  }
+}
+
+export interface ApiPricePrice extends Struct.CollectionTypeSchema {
+  collectionName: "prices"
+  info: {
+    description: "One line of the price list: what is done and what it costs, in hryvnias. With an upper amount it is a range (900 – 1100). It is written once, here, and shown in its category's table on the prices page and the direction's page, and on any procedure page whose price block picks it."
+    displayName: "Price"
+    pluralName: "prices"
+    singularName: "price"
+  }
+  options: {
+    draftAndPublish: false
+  }
+  attributes: {
+    amount: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<{ min: 0 }, number>
+    amountTo: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<{ min: 0 }, number>
+    category: Schema.Attribute.Relation<
+      "manyToOne",
+      "api::price-category.price-category"
+    >
+    createdAt: Schema.Attribute.DateTime
+    createdBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
+      Schema.Attribute.Private
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    localizations: Schema.Attribute.Relation<"oneToMany", "api::price.price"> &
+      Schema.Attribute.Private
+    name: Schema.Attribute.String & Schema.Attribute.Required
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>
+    publishedAt: Schema.Attribute.DateTime
     updatedAt: Schema.Attribute.DateTime
     updatedBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
       Schema.Attribute.Private
@@ -1470,6 +1550,8 @@ declare module "@strapi/strapi" {
       "api::hierarchy.hierarchy": ApiHierarchyHierarchy
       "api::navbar.navbar": ApiNavbarNavbar
       "api::page.page": ApiPagePage
+      "api::price-category.price-category": ApiPriceCategoryPriceCategory
+      "api::price.price": ApiPricePrice
       "api::redirect.redirect": ApiRedirectRedirect
       "api::subdirection.subdirection": ApiSubdirectionSubdirection
       "api::subscriber.subscriber": ApiSubscriberSubscriber

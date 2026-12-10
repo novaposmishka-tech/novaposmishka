@@ -84,6 +84,7 @@
         "utilities.ck-editor-text",
         "utilities.tip-tap-rich-text",
         "sections.price-list",
+        "sections.price-catalog",
         "sections.map",
         "sections.symptoms",
         "sections.steps",

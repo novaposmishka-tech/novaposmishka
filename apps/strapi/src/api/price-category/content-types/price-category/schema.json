@@ -1,0 +1,44 @@
+{
+  "kind": "collectionType",
+  "collectionName": "price_categories",
+  "info": {
+    "singularName": "price-category",
+    "pluralName": "price-categories",
+    "displayName": "Price category",
+    "description": "One table of the clinic's price list (Пломбування, Коронки та вініри…), under the direction it belongs to. A category with no direction is one every direction shares, such as the consultations and the scans. The procedure, where there is one, is the page the table's heading links to. Its prices are the Price entries filed under it; the prices page and the direction's page show them all."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "direction": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::direction.direction",
+      "inversedBy": "priceCategories"
+    },
+    "subdirection": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::subdirection.subdirection"
+    },
+    "linkLabel": {
+      "type": "string"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "prices": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::price.price",
+      "mappedBy": "category"
+    }
+  }
+}

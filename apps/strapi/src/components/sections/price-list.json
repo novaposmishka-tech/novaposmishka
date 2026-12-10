@@ -3,7 +3,7 @@
   "info": {
     "displayName": "PriceList",
     "icon": "priceTag",
-    "description": ""
+    "description": "A price table. With prices picked, it shows those, each under its category's heading. With none picked, on a direction's page it shows every category of that direction in full. Elsewhere it falls back on the groups typed into it before the price list existed — left where the move to the list did not reach, for editors to see and clear; then the field goes."
   },
   "options": {},
   "attributes": {
@@ -14,6 +14,11 @@
       "type": "component",
       "component": "shared.price-group",
       "repeatable": true
+    },
+    "prices": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::price.price"
     },
     "note": {
       "type": "string"

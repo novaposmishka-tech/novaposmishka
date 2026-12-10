@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_sections_price_catalogs",
+  "info": {
+    "displayName": "PriceCatalog",
+    "icon": "priceTag",
+    "description": "The whole price list, as the prices page shows it: a search over it, the directions to jump between, and every direction's categories. The fields here name the section of categories no direction owns (consultations, scans, anaesthesia)."
+  },
+  "options": {},
+  "attributes": {
+    "commonName": {
+      "type": "string"
+    },
+    "commonTitle": {
+      "type": "string"
+    },
+    "commonDescription": {
+      "type": "text"
+    },
+    "commonIcon": {
+      "type": "component",
+      "component": "utilities.basic-image",
+      "repeatable": false
+    },
+    "commonLink": {
+      "type": "component",
+      "component": "utilities.link",
+      "repeatable": false
+    }
+  },
+  "config": {}
+}

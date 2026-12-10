@@ -14,6 +14,10 @@ type RevalidateCollectionConfig = {
   tags?: string[]
 }
 
+// The tag of every page: what to clear when something shown inside pages
+// changes.
+const PAGE_TAGS = [strapiCacheTag("api::page.page")]
+
 const REVALIDATE_COLLECTIONS: RevalidateCollectionConfig[] = [
   {
     uid: "api::page.page",
@@ -32,30 +36,42 @@ const REVALIDATE_COLLECTIONS: RevalidateCollectionConfig[] = [
   {
     uid: "api::doctor.doctor",
     mode: "tag-revalidate",
-    tags: [strapiCacheTag("api::page.page")],
+    tags: PAGE_TAGS,
   },
   // Directions and their procedures, likewise, are shown on the pages.
   {
     uid: "api::direction.direction",
     mode: "tag-revalidate",
-    tags: [strapiCacheTag("api::page.page")],
+    tags: PAGE_TAGS,
   },
   {
     uid: "api::subdirection.subdirection",
     mode: "tag-revalidate",
-    tags: [strapiCacheTag("api::page.page")],
+    tags: PAGE_TAGS,
   },
   // An advantage set is shown on every page whose block picks it.
   {
     uid: "api::advantage-set.advantage-set",
     mode: "tag-revalidate",
-    tags: [strapiCacheTag("api::page.page")],
+    tags: PAGE_TAGS,
+  },
+  // The prices are shown on the prices page, the direction pages and every
+  // procedure page whose block picks one.
+  {
+    uid: "api::price-category.price-category",
+    mode: "tag-revalidate",
+    tags: PAGE_TAGS,
+  },
+  {
+    uid: "api::price.price",
+    mode: "tag-revalidate",
+    tags: PAGE_TAGS,
   },
   // The works are read alongside the pages that show them, under their tag.
   {
     uid: "api::work.work",
     mode: "tag-revalidate",
-    tags: [strapiCacheTag("api::page.page")],
+    tags: PAGE_TAGS,
   },
   // Add your own collections here, e.g.:
   // { uid: "api::blog-article.blog-article", mode: "path-revalidate", pathField: "fullPath" },

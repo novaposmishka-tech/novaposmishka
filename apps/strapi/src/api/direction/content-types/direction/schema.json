@@ -5,7 +5,7 @@
     "singularName": "direction",
     "pluralName": "directions",
     "displayName": "Direction",
-    "description": "One of the clinic's directions of treatment (Терапія, Ортопедія…): the card that stands for it across the site, and the page it leads to. The icon is drawn in the services index, the illustration on the homepage card."
+    "description": "One of the clinic's directions of treatment (Терапія, Ортопедія…): the card that stands for it across the site, and the page it leads to. The icon is drawn in the services index, the illustration on the homepage card. Its prices are the Price category entries filed under it; the prices title heads them on the prices page."
   },
   "options": {
     "draftAndPublish": false
@@ -22,6 +22,9 @@
     },
     "description": {
       "type": "text"
+    },
+    "pricesTitle": {
+      "type": "string"
     },
     "icon": {
       "type": "component",
@@ -52,6 +55,12 @@
       "type": "relation",
       "relation": "oneToMany",
       "target": "api::work.work",
+      "mappedBy": "direction"
+    },
+    "priceCategories": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::price-category.price-category",
       "mappedBy": "direction"
     }
   }

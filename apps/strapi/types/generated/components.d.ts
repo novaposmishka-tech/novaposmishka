@@ -281,7 +281,7 @@ export interface SectionsMap extends Struct.ComponentSchema {
 export interface SectionsPriceList extends Struct.ComponentSchema {
   collectionName: "components_sections_price_lists"
   info: {
-    description: ""
+    description: "A price table. With prices picked, it shows those, each under its category's heading. With none picked, on a direction's page it shows every category of that direction in full. Elsewhere it falls back on the groups typed into it before the price list existed — left where the move to the list did not reach, for editors to see and clear; then the field goes."
     displayName: "PriceList"
     icon: "priceTag"
   }
@@ -289,7 +289,24 @@ export interface SectionsPriceList extends Struct.ComponentSchema {
     groups: Schema.Attribute.Component<"shared.price-group", true>
     link: Schema.Attribute.Component<"utilities.link", false>
     note: Schema.Attribute.String
+    prices: Schema.Attribute.Relation<"manyToMany", "api::price.price">
     title: Schema.Attribute.String
+  }
+}
+
+export interface SectionsPriceCatalog extends Struct.ComponentSchema {
+  collectionName: "components_sections_price_catalogs"
+  info: {
+    description: "The whole price list, as the prices page shows it: a search over it, the directions to jump between, and every direction's categories. The fields here name the section of categories no direction owns (consultations, scans, anaesthesia)."
+    displayName: "PriceCatalog"
+    icon: "priceTag"
+  }
+  attributes: {
+    commonDescription: Schema.Attribute.Text
+    commonIcon: Schema.Attribute.Component<"utilities.basic-image", false>
+    commonLink: Schema.Attribute.Component<"utilities.link", false>
+    commonName: Schema.Attribute.String
+    commonTitle: Schema.Attribute.String
   }
 }
 
@@ -1040,6 +1057,7 @@ declare module "@strapi/strapi" {
       "sections.image-with-cta-button": SectionsImageWithCtaButton
       "sections.results": SectionsResults
       "sections.map": SectionsMap
+      "sections.price-catalog": SectionsPriceCatalog
       "sections.price-list": SectionsPriceList
       "sections.service-explorer": SectionsServiceExplorer
       "sections.services": SectionsServices

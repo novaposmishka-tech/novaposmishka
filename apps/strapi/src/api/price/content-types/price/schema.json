@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "prices",
+  "info": {
+    "singularName": "price",
+    "pluralName": "prices",
+    "displayName": "Price",
+    "description": "One line of the price list: what is done and what it costs, in hryvnias. With an upper amount it is a range (900 – 1100). It is written once, here, and shown in its category's table on the prices page and the direction's page, and on any procedure page whose price block picks it."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "amount": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "amountTo": {
+      "type": "integer",
+      "min": 0
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::price-category.price-category",
+      "inversedBy": "prices"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}
