@@ -7,6 +7,7 @@ import { registerAutoRevalidateMiddleware } from "./documentMiddlewares/revalida
 import { registerAdminUserSubscriber } from "./lifeCycles/adminUser"
 import { registerUserSubscriber } from "./lifeCycles/user"
 import { replaceDirectionLists } from "./migrations/direction-lists"
+import { fixDoctorCredentials } from "./migrations/doctor-credentials"
 import { fillPriceCatalog } from "./migrations/price-catalog"
 import { addPricesMenuLink } from "./migrations/prices-menu"
 import { logger } from "./utils/logging"
@@ -48,17 +49,19 @@ export default {
     // same run again. And only by a server: a script that loads Strapi and
     // closes it (the seed check) would cut the run off — the seed runs them
     // itself. Each catches its own errors, and holds a lock so no other
-    // process runs it alongside.
+    // process runs it alongside. The doctors' credentials are put right the
+    // same way, so that the server doing it revalidates the pages naming them.
     strapi.server.httpServer.once("listening", () => {
-      setImmediate(runPriceMigrations, strapi)
+      setImmediate(runStartupMigrations, strapi)
     })
 
     logger.info("Strapi bootstrap completed")
   },
 }
 
-/** The price migrations, one after the other; each catches its own errors. */
-async function runPriceMigrations(strapi: Core.Strapi) {
+/** The start-up migrations, one after the other; each catches its own errors. */
+async function runStartupMigrations(strapi: Core.Strapi) {
   await fillPriceCatalog(strapi)
   await addPricesMenuLink(strapi)
+  await fixDoctorCredentials(strapi)
 }
