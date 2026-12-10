@@ -62,6 +62,12 @@
       "relation": "oneToMany",
       "target": "api::price-category.price-category",
       "mappedBy": "direction"
+    },
+    "doctors": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::doctor.doctor",
+      "mappedBy": "directions"
     }
   }
 }

@@ -487,6 +487,7 @@ export interface ApiDirectionDirection extends Struct.CollectionTypeSchema {
     updatedBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
       Schema.Attribute.Private
     description: Schema.Attribute.Text
+    doctors: Schema.Attribute.Relation<"manyToMany", "api::doctor.doctor">
     icon: Schema.Attribute.Component<"utilities.basic-image", false>
     illustration: Schema.Attribute.Component<"utilities.basic-image", false>
     name: Schema.Attribute.String &
@@ -525,6 +526,10 @@ export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
       Schema.Attribute.Private
     credentials: Schema.Attribute.Component<"shared.credential", true>
+    directions: Schema.Attribute.Relation<
+      "manyToMany",
+      "api::direction.direction"
+    >
     locale: Schema.Attribute.String & Schema.Attribute.Private
     localizations: Schema.Attribute.Relation<"oneToMany", "api::doctor.doctor"> &
       Schema.Attribute.Private
@@ -535,6 +540,10 @@ export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime
     shortName: Schema.Attribute.String
     specialty: Schema.Attribute.String
+    subdirections: Schema.Attribute.Relation<
+      "manyToMany",
+      "api::subdirection.subdirection"
+    >
     updatedAt: Schema.Attribute.DateTime
     updatedBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
       Schema.Attribute.Private
@@ -956,6 +965,7 @@ export interface ApiSubdirectionSubdirection
       Schema.Attribute.Private
     description: Schema.Attribute.Text
     direction: Schema.Attribute.Relation<"manyToOne", "api::direction.direction">
+    doctors: Schema.Attribute.Relation<"manyToMany", "api::doctor.doctor">
     image: Schema.Attribute.Component<"utilities.basic-image", false>
     name: Schema.Attribute.String & Schema.Attribute.Required
     order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>

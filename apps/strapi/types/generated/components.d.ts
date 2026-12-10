@@ -199,7 +199,7 @@ export interface SharedContactItem extends Struct.ComponentSchema {
 export interface SectionsDoctors extends Struct.ComponentSchema {
   collectionName: "components_sections_doctors"
   info: {
-    description: ""
+    description: "Dentists in a row or the whole team. With none picked, on a direction's page it shows the doctors linked to the direction, and on a procedure's page those linked to the procedure — or, with none, its direction's."
     displayName: "Doctors"
     icon: "user"
   }

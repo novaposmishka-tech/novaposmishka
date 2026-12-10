@@ -44,6 +44,12 @@
       "relation": "oneToMany",
       "target": "api::work.work",
       "mappedBy": "subdirection"
+    },
+    "doctors": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::doctor.doctor",
+      "mappedBy": "subdirections"
     }
   }
 }

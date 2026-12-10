@@ -43,6 +43,18 @@
       "relation": "oneToMany",
       "target": "api::work.work",
       "mappedBy": "doctor"
+    },
+    "directions": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::direction.direction",
+      "inversedBy": "doctors"
+    },
+    "subdirections": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::subdirection.subdirection",
+      "inversedBy": "doctors"
     }
   }
 }
