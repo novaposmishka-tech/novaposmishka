@@ -6,6 +6,7 @@ import { draftMode } from "next/headers"
 import type { Locale } from "next-intl"
 
 import type { DirectionEntry } from "@/lib/directions"
+import type { DoctorTeamEntry } from "@/lib/doctors"
 import { logNonBlockingError } from "@/lib/logging"
 import type { PriceCategoryEntry } from "@/lib/prices"
 import { PublicStrapiClient } from "@/lib/strapi-api"
@@ -301,6 +302,43 @@ export async function fetchDirections() {
     return response.data as unknown as DirectionEntry[]
   } catch (e: unknown) {
     rethrow("Error fetching directions", e)
+  }
+}
+
+/** A dentist as the «Лікарі» block shows them. */
+const TEAM_DOCTOR = {
+  fields: ["name", "specialty"],
+  // The training too: an editor may set the block to the team's layout,
+  // which lists it and describes it to search engines.
+  populate: { photo: IMAGE, credentials: true },
+}
+
+/**
+ * Every direction's dentists and its procedures' — whom the «Лікарі» block
+ * on their pages shows. Read under the pages' tag: Strapi sends it when a
+ * doctor, a direction or a procedure changes.
+ */
+export async function fetchDoctorTeams() {
+  try {
+    const response = await PublicStrapiClient.fetchAll(
+      "api::direction.direction",
+      {
+        fields: ["name"],
+        populate: {
+          page: { fields: ["fullPath"] },
+          doctors: TEAM_DOCTOR,
+          subdirections: {
+            fields: ["name"],
+            populate: { page: { fields: ["fullPath"] }, doctors: TEAM_DOCTOR },
+          },
+        },
+      } as never,
+      cmsCache(undefined, [PAGE_TAG])
+    )
+
+    return response.data as unknown as DoctorTeamEntry[]
+  } catch (e: unknown) {
+    rethrow("Error fetching the doctors' directions", e)
   }
 }
 

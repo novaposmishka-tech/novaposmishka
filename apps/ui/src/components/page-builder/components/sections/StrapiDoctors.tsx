@@ -9,8 +9,11 @@ import { JsonLd } from "@/components/page-builder/components/seo-utilities/JsonL
 import { StrapiBasicImage } from "@/components/page-builder/components/utilities/StrapiBasicImage"
 import StrapiLink from "@/components/page-builder/components/utilities/StrapiLink"
 import Typography from "@/components/typography"
+import { pageDoctors } from "@/lib/doctors"
 import { getEnvVar } from "@/lib/env-vars"
+import { logError } from "@/lib/logging"
 import { doctorsSchema } from "@/lib/metadata/doctors"
+import { fetchDoctorTeams } from "@/lib/strapi-api/content/server"
 import { cn } from "@/lib/styles"
 import type { PageBuilderComponentProps } from "@/types/general"
 
@@ -39,12 +42,16 @@ function Portrait({
   )
 }
 
-export function StrapiDoctors({
+export async function StrapiDoctors({
   component,
+  page,
 }: PageBuilderComponentProps & {
   component: Data.Component<"sections.doctors">
 }) {
-  const { title, subtitle, doctors, link, display } = component
+  const { title, subtitle, link, display } = component
+  const doctors = component.doctors?.length
+    ? component.doctors
+    : await linkedDoctors(page)
 
   if (!doctors?.length) {
     return null
@@ -132,6 +139,27 @@ export function StrapiDoctors({
       </Container>
     </section>
   )
+}
+
+/**
+ * The dentists linked to the direction or procedure this page is about, for a
+ * block that picks none. None where the links cannot be read: that costs the
+ * page the block, not the page itself.
+ */
+async function linkedDoctors(page: PageBuilderComponentProps["page"]) {
+  if (!page?.documentId) {
+    return []
+  }
+
+  try {
+    return pageDoctors(await fetchDoctorTeams(), page.documentId) as Doctors
+  } catch (error) {
+    logError(error, "The doctors of a page could not be read", {
+      fullPath: page.fullPath,
+    })
+
+    return []
+  }
 }
 
 /**

@@ -29,3 +29,57 @@ export function doctorSignature(
     portrait: doctor.avatar ?? doctor.photo ?? null,
   }
 }
+
+/** A dentist as the «Лікарі» block reads them. */
+export type TeamDoctor = Data.Component<"sections.doctors">["doctors"] extends
+  | (infer D)[]
+  | null
+  | undefined
+  ? D
+  : never
+
+type PageRef = null | { documentId: string }
+
+/** A direction with its dentists, and its procedures with theirs. */
+export type DoctorTeamEntry = {
+  page?: PageRef
+  doctors?: TeamDoctor[] | null
+  subdirections?:
+    | {
+        page?: PageRef
+        doctors?: TeamDoctor[] | null
+      }[]
+    | null
+}
+
+/**
+ * The dentists linked to the direction or the procedure whose page this is;
+ * a procedure with none of its own has its direction's. None on any other
+ * page.
+ */
+export function pageDoctors(
+  teams: readonly DoctorTeamEntry[],
+  pageDocumentId: string | null | undefined
+): TeamDoctor[] {
+  if (!pageDocumentId) {
+    return []
+  }
+
+  for (const direction of teams) {
+    const own = direction.doctors ?? []
+
+    if (direction.page?.documentId === pageDocumentId) {
+      return own
+    }
+
+    const procedure = direction.subdirections?.find(
+      (entry) => entry.page?.documentId === pageDocumentId
+    )
+
+    if (procedure) {
+      return procedure.doctors?.length ? procedure.doctors : own
+    }
+  }
+
+  return []
+}
