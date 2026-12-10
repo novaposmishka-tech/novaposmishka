@@ -6,8 +6,8 @@
  * direction's sub-services, each with the sentence its own page opens on and
  * a link to that page — see ./subservices.data.mjs.
  *
- * The price table each page ends with is the design's own placeholder — see
- * ./prices.mjs, which explains what is wrong with it and why it is here.
+ * The price table each page ends with holds no lines of its own: it shows the
+ * direction's categories of the Price collection — see ./prices.mjs.
  *
  * Each page hangs under the services index (/poslugy, in ./subservices.mjs),
  * which is what puts "Послуги" in its breadcrumb trail, and carries the

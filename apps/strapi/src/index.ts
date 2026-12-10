@@ -7,6 +7,8 @@ import { registerAutoRevalidateMiddleware } from "./documentMiddlewares/revalida
 import { registerAdminUserSubscriber } from "./lifeCycles/adminUser"
 import { registerUserSubscriber } from "./lifeCycles/user"
 import { replaceDirectionLists } from "./migrations/direction-lists"
+import { fillPriceCatalog } from "./migrations/price-catalog"
+import { addPricesMenuLink } from "./migrations/prices-menu"
 import { logger } from "./utils/logging"
 
 export default {
@@ -38,6 +40,25 @@ export default {
     // block. A no-op once done.
     await replaceDirectionLists(strapi)
 
+    // One-off: the price tables typed into the pages become the Price
+    // collections, and the prices page joins the menu once it exists. Each is
+    // a no-op once done. Run once the server listens, not before: the first
+    // run takes about a minute, and a server that is not listening by then is
+    // taken for dead (Heroku gives it 60 s) and killed mid-run, to start the
+    // same run again. And only by a server: a script that loads Strapi and
+    // closes it (the seed check) would cut the run off — the seed runs them
+    // itself. Each catches its own errors, and holds a lock so no other
+    // process runs it alongside.
+    strapi.server.httpServer.once("listening", () => {
+      setImmediate(runPriceMigrations, strapi)
+    })
+
     logger.info("Strapi bootstrap completed")
   },
+}
+
+/** The price migrations, one after the other; each catches its own errors. */
+async function runPriceMigrations(strapi: Core.Strapi) {
+  await fillPriceCatalog(strapi)
+  await addPricesMenuLink(strapi)
 }

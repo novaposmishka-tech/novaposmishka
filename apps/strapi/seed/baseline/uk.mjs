@@ -48,6 +48,7 @@ export const navbar = {
         pageLink(card, slug)
       ),
     },
+    { isCategoryLink: true, link: pageLink("Ціни", "tsiny") },
     { isCategoryLink: true, link: pageLink("Лікарі", "likari") },
     { isCategoryLink: true, link: pageLink("Наші роботи", "nashi-roboty") },
     { isCategoryLink: true, link: pageLink("Відгуки", "vidhuky") },

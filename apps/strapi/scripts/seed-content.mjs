@@ -62,6 +62,7 @@ import { contactsPage } from "../seed/baseline/contacts.mjs"
 import { directions } from "../seed/baseline/directions.mjs"
 import { doctors, doctorsPage } from "../seed/baseline/doctors.mjs"
 import { feedbacksPage } from "../seed/baseline/feedbacks.mjs"
+import { pricesPage } from "../seed/baseline/prices-page.mjs"
 import { servicePages } from "../seed/baseline/services.mjs"
 import {
   servicesIndexPage,
@@ -107,6 +108,7 @@ try {
     doctorsPage,
     contactsPage,
     feedbacksPage,
+    pricesPage,
     ...subservicePages,
     servicesIndexPage,
   ]
@@ -253,6 +255,16 @@ try {
     orphansOnly: onlyMode,
   })
 
+  // The price list and the prices page's place in the menu are made by
+  // start-up migrations, which skip a database that has no directions or
+  // pages yet — as a fresh one has when Strapi first starts, before this
+  // seed. Run here, after the pages, the tables are filled in the same go.
+  // A page this run wrote has a price table that picks nothing, so its lines
+  // are picked again — on those pages alone: a table an editor emptied on a
+  // page left as it was stays empty. With --only, which touches nothing but
+  // the pages it names, that is all; the rest waits for the next start.
+  await runMigrations()
+
   console.log("[seed:content] Done.")
 } catch (error) {
   console.error("[seed:content] Failed to seed the baseline content.")
@@ -279,6 +291,43 @@ async function shutDown() {
   await new Promise((resolve) => process.stdout.write("", resolve))
 
   process.exit(process.exitCode ?? 0)
+}
+
+/**
+ * The start-up migrations that need the pages, from the compiled app, and
+ * the lines of the procedure pages this run wrote.
+ */
+async function runMigrations() {
+  const migrations = path.join(appDir, "dist", "src", "migrations")
+  const { fillPriceCatalog, pickProcedurePrices } = require(
+    path.join(migrations, "price-catalog.js")
+  )
+  const { addPricesMenuLink } = require(path.join(migrations, "prices-menu.js"))
+
+  // Each logs its own failure and says whether it had one: the seed is not
+  // done if one did.
+  const results = []
+
+  if (!onlyMode) {
+    results.push(await fillPriceCatalog(strapi))
+  }
+
+  if (written.size > 0) {
+    results.push(
+      await pickProcedurePrices(
+        strapi,
+        [...written].map((fullPath) => fullPath.split("/").pop())
+      )
+    )
+  }
+
+  if (!onlyMode) {
+    results.push(await addPricesMenuLink(strapi))
+  }
+
+  if (results.includes(false)) {
+    throw new Error("A start-up migration failed; its error is logged above")
+  }
 }
 
 /**

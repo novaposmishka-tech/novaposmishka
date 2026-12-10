@@ -6,7 +6,8 @@
  * which lives in ./subservices.data.mjs: the hero, the signs that bring a
  * patient in, the steps of the procedure, the works where the clinic has any
  * to show, the questions, the clinic's promises, and a short price table that
- * points back at the direction's full one. The dentists are not listed here,
+ * points back at the direction's full one: its lines are picked from the Price
+ * collection. The dentists are not listed here,
  * on the clinic's instruction: /likari has the whole team.
  *
  * The design leaves a frame for a photograph on every symptom and every
@@ -78,7 +79,6 @@ function subservicePage({
   intro,
   symptoms,
   steps,
-  prices,
   faq,
 }) {
   const fullPath = `/poslugy/${direction}/${slug}`
@@ -153,12 +153,9 @@ function subservicePage({
       {
         __component: "sections.price-list",
         title: `Ціни: ${name.toLowerCase()}`,
-        groups: [
-          {
-            title: name,
-            rows: prices.map(([label, price]) => ({ label, price })),
-          },
-        ],
+        // The lines are Price entries the block picks — see the migration
+        // src/migrations/price-catalog.ts, which has each page's table pick
+        // the ones it showed once the list exists.
         note: "Точну вартість лікар визначає після огляду.",
         link: pageLink(`Усі ціни розділу «${directionName}»`, direction),
       },
