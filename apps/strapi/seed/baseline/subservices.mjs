@@ -5,10 +5,11 @@
  * Every sub-service page is the same run of sections around its own copy,
  * which lives in ./subservices.data.mjs: the hero, the signs that bring a
  * patient in, the steps of the procedure, the works where the clinic has any
- * to show, the questions, the clinic's promises, and a short price table that
- * points back at the direction's full one: its lines are picked from the Price
- * collection. The dentists are not listed here,
- * on the clinic's instruction: /likari has the whole team.
+ * to show, the dentists who do it (./doctor-links.mjs), the questions, the
+ * clinic's promises, and a short price table that points back at the
+ * direction's full one: its lines are picked from the Price collection.
+ * The dentists came off these pages in November on the clinic's instruction
+ * and went back on in December 2026 at its request.
  *
  * The design leaves a frame for a photograph on every symptom and every
  * step. The procedures the clinic leads with have them (./card-photos.mjs);
@@ -19,6 +20,7 @@
 
 import { CARD_PHOTOS } from "./card-photos.mjs"
 import { works } from "./cases.mjs"
+import { doctorsBlock, PROCEDURE_DOCTORS } from "./doctor-links.mjs"
 import { HERO_IMAGES, SERVICE_SLUGS } from "./services.mjs"
 import {
   advantageSetRef,
@@ -141,6 +143,7 @@ function subservicePage({
         })),
       },
       ...worksOf(name),
+      doctorsBlock(PROCEDURE_DOCTORS),
       {
         __component: "sections.faq",
         layout: "cards",

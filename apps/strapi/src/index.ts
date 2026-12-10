@@ -8,6 +8,7 @@ import { registerAdminUserSubscriber } from "./lifeCycles/adminUser"
 import { registerUserSubscriber } from "./lifeCycles/user"
 import { replaceDirectionLists } from "./migrations/direction-lists"
 import { fixDoctorCredentials } from "./migrations/doctor-credentials"
+import { linkDoctors } from "./migrations/doctor-links"
 import { fillPriceCatalog } from "./migrations/price-catalog"
 import { addPricesMenuLink } from "./migrations/prices-menu"
 import { logger } from "./utils/logging"
@@ -64,4 +65,5 @@ async function runStartupMigrations(strapi: Core.Strapi) {
   await fillPriceCatalog(strapi)
   await addPricesMenuLink(strapi)
   await fixDoctorCredentials(strapi)
+  await linkDoctors(strapi)
 }
