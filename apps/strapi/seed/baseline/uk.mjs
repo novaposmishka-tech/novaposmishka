@@ -257,6 +257,7 @@ export const homepage = {
       __component: "sections.results",
       title: "Наші роботи",
       display: "carousel",
+      showCaseStudies: true,
       link: pageLink("Дивитись усі роботи", "nashi-roboty", BUTTON_ON_DARK),
     },
     {

@@ -62,6 +62,7 @@ function worksOf(name) {
       __component: "sections.results",
       title: "Приклади робіт",
       display: "carousel",
+      showCaseStudies: true,
       link: pageLink("Дивитись усі роботи", "nashi-roboty", BUTTON_ON_DARK),
     },
   ]

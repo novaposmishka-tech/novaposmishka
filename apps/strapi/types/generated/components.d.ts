@@ -196,6 +196,39 @@ export interface SharedContactItem extends Struct.ComponentSchema {
   }
 }
 
+export interface SectionsDoctorAbout extends Struct.ComponentSchema {
+  collectionName: "components_sections_doctor_abouts"
+  info: {
+    description: "«Про лікаря» on a doctor's page: their quote, a paragraph, their training, the procedures they do and a card to book them. The words are the doctor's, from the doctor whose page this is; the block holds only the headings."
+    displayName: "Doctor about"
+    icon: "information"
+  }
+  attributes: {
+    bookingNote: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Зателефонуйте або залиште заявку">
+    educationTitle: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Освіта та кваліфікація">
+    servicesLink: Schema.Attribute.Component<"utilities.link", false>
+    servicesTitle: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Напрямки лікаря">
+    title: Schema.Attribute.String & Schema.Attribute.DefaultTo<"Про лікаря">
+  }
+}
+
+export interface SectionsDoctorHero extends Struct.ComponentSchema {
+  collectionName: "components_sections_doctor_heroes"
+  info: {
+    description: "The top of a doctor's page: their role, name, lead, the booking and phone buttons, the clinic's rating beside the doctor's facts, and their photograph. All but the rating and the button's words come from the doctor whose page this is."
+    displayName: "Doctor hero"
+    icon: "user"
+  }
+  attributes: {
+    bookLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Записатися до лікаря">
+    rating: Schema.Attribute.Component<"shared.rating", false>
+  }
+}
+
 export interface SectionsDoctors extends Struct.ComponentSchema {
   collectionName: "components_sections_doctors"
   info: {
@@ -243,6 +276,8 @@ export interface SectionsResults extends Struct.ComponentSchema {
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<"carousel">
     link: Schema.Attribute.Component<"utilities.link", false>
+    showCaseStudies: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>
     subtitle: Schema.Attribute.Text
     title: Schema.Attribute.String
   }
@@ -826,6 +861,19 @@ export interface SeoUtilitiesSocialIcons extends Struct.ComponentSchema {
   }
 }
 
+export interface SharedFact extends Struct.ComponentSchema {
+  collectionName: "components_shared_facts"
+  info: {
+    description: "A short fact in two lines: the words that stand out («Брекети») and the ones under them («та елайнери»)."
+    displayName: "Fact"
+    icon: "bulletList"
+  }
+  attributes: {
+    note: Schema.Attribute.String
+    value: Schema.Attribute.String & Schema.Attribute.Required
+  }
+}
+
 export interface SharedFigure extends Struct.ComponentSchema {
   collectionName: "components_shared_figures"
   info: {
@@ -1049,6 +1097,8 @@ declare module "@strapi/strapi" {
       "sections.case-study": SectionsCaseStudy
       "sections.contacts": SectionsContacts
       "sections.cta-banner": SectionsCtaBanner
+      "sections.doctor-about": SectionsDoctorAbout
+      "sections.doctor-hero": SectionsDoctorHero
       "sections.doctors": SectionsDoctors
       "sections.faq": SectionsFaq
       "sections.features-list": SectionsFeaturesList
@@ -1075,6 +1125,7 @@ declare module "@strapi/strapi" {
       "shared.case-stage": SharedCaseStage
       "shared.contact-item": SharedContactItem
       "shared.credential": SharedCredential
+      "shared.fact": SharedFact
       "shared.figure": SharedFigure
       "shared.icon-card": SharedIconCard
       "shared.image-with-config": SharedImageWithConfig

@@ -103,6 +103,7 @@ export const casesPage = {
       // so the listing carries its own heading rather than a hero above it.
       __component: "sections.results",
       display: "grid",
+      showCaseStudies: true,
       title: "Наші Роботи",
       subtitle: DESCRIPTION,
     },

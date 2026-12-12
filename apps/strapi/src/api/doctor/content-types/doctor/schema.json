@@ -5,7 +5,7 @@
     "singularName": "doctor",
     "pluralName": "doctors",
     "displayName": "Doctor",
-    "description": "One of the clinic's dentists, filled in once and picked wherever the site names them: the team blocks, the works gallery and the treatment stages."
+    "description": "One of the clinic's dentists, filled in once and picked wherever the site names them: the team blocks, the works gallery, the treatment stages and their own page, which the cards link to."
   },
   "options": {
     "draftAndPublish": false
@@ -55,6 +55,32 @@
       "relation": "manyToMany",
       "target": "api::subdirection.subdirection",
       "inversedBy": "doctors"
+    },
+    "page": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::page.page"
+    },
+    "role": {
+      "type": "string"
+    },
+    "nameGenitive": {
+      "type": "string"
+    },
+    "lead": {
+      "type": "text"
+    },
+    "quote": {
+      "type": "text"
+    },
+    "about": {
+      "type": "text"
+    },
+    "facts": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.fact",
+      "max": 2
     }
   }
 }

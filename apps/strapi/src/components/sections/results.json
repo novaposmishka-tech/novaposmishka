@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Results",
     "icon": "picture",
-    "description": "The clinic's works, one tab per direction of treatment. The works themselves are entries of the Work collection: on a procedure's page the block shows that procedure's, on a direction's page that direction's, and anywhere else all of them."
+    "description": "The clinic's works, one tab per direction of treatment. The works themselves are entries of the Work collection: on a procedure's page the block shows that procedure's, on a direction's page that direction's, on a doctor's page that doctor's, and anywhere else all of them. With «showCaseStudies» on, the tabs are followed by a chip for each treatment told end to end — on this page, or on the page the link leads to."
   },
   "options": {},
   "attributes": {
@@ -20,12 +20,13 @@
     },
     "display": {
       "type": "enumeration",
-      "enum": [
-        "carousel",
-        "grid"
-      ],
+      "enum": ["carousel", "grid"],
       "default": "carousel",
       "required": true
+    },
+    "showCaseStudies": {
+      "type": "boolean",
+      "default": false
     }
   },
   "config": {}

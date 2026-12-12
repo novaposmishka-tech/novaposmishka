@@ -31,9 +31,18 @@ const populateOverrides = [
     componentUid: "sections.doctors",
     mergeWithGeneratedPopulate: true,
     overridePopulate: {
+      // The page too, which the doctor's card links to, with its robots:
+      // only a page open to search is linked.
       doctors: {
         fields: ["name", "specialty"],
-        populate: { photo: DOCTOR_IMAGE, credentials: true },
+        populate: {
+          photo: DOCTOR_IMAGE,
+          credentials: true,
+          page: {
+            fields: ["fullPath"],
+            populate: { seo: { fields: ["metaRobots"] } },
+          },
+        },
       },
     },
   },

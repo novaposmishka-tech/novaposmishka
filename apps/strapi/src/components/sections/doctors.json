@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Doctors",
     "icon": "user",
-    "description": "Dentists in a row or the whole team. With none picked, on a direction's page it shows the doctors linked to the direction, and on a procedure's page those linked to the procedure — or, with none, its direction's."
+    "description": "Dentists in a row or the whole team. With none picked, on a direction's page it shows the doctors linked to the direction, and on a procedure's page those linked to the procedure — or, with none, its direction's; on a doctor's own page, the clinic's other doctors."
   },
   "options": {},
   "attributes": {

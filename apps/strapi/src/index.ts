@@ -3,12 +3,15 @@ import type { Core } from "@strapi/strapi"
 // Must stay first so configured telemetry exporters initialize before the rest
 // of the server is loaded.
 import "./instrumentation"
+import { registerDoctorPageMiddleware } from "./documentMiddlewares/doctorPage"
 import { registerAutoRevalidateMiddleware } from "./documentMiddlewares/revalidate"
 import { registerAdminUserSubscriber } from "./lifeCycles/adminUser"
 import { registerUserSubscriber } from "./lifeCycles/user"
+import { keepCaseStudyChips } from "./migrations/case-study-chips"
 import { replaceDirectionLists } from "./migrations/direction-lists"
 import { fixDoctorCredentials } from "./migrations/doctor-credentials"
 import { linkDoctors } from "./migrations/doctor-links"
+import { addDoctorPages } from "./migrations/doctor-pages"
 import { fillPriceCatalog } from "./migrations/price-catalog"
 import { addPricesMenuLink } from "./migrations/prices-menu"
 import { logger } from "./utils/logging"
@@ -38,6 +41,9 @@ export default {
     // Register automatic frontend revalidation middleware for content changes
     registerAutoRevalidateMiddleware({ strapi })
 
+    // A page belongs to one doctor at most.
+    registerDoctorPageMiddleware({ strapi })
+
     // One-off: the direction pages' hand-typed lists become the Subservices
     // block. A no-op once done.
     await replaceDirectionLists(strapi)
@@ -66,4 +72,7 @@ async function runStartupMigrations(strapi: Core.Strapi) {
   await addPricesMenuLink(strapi)
   await fixDoctorCredentials(strapi)
   await linkDoctors(strapi)
+  // Before the doctors' pages, whose works blocks are written without chips.
+  await keepCaseStudyChips(strapi)
+  await addDoctorPages(strapi)
 }

@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_facts",
+  "info": {
+    "displayName": "Fact",
+    "icon": "bulletList",
+    "description": "A short fact in two lines: the words that stand out («Брекети») and the ones under them («та елайнери»)."
+  },
+  "options": {},
+  "attributes": {
+    "value": {
+      "type": "string",
+      "required": true
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

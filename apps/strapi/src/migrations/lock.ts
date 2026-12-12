@@ -21,18 +21,23 @@ export async function withMigrationLock<T>(
   name: string,
   run: () => Promise<T>
 ): Promise<T> {
-  const knex = strapi.db.connection
-  const client = String(
-    (knex.client as { config?: { client?: unknown } }).config?.client
-  )
-
-  if (!/^(?:pg|postgres(?:ql)?)$/.test(client)) {
+  if (!hasAdvisoryLocks(strapi)) {
     return run()
   }
 
-  return knex.transaction(async (trx) => {
+  return strapi.db.connection.transaction(async (trx) => {
     await trx.raw("select pg_advisory_xact_lock(hashtext(?))", [name])
 
     return run()
   })
+}
+
+/** Whether the database is Postgres, which has the advisory locks. */
+export function hasAdvisoryLocks(strapi: Core.Strapi) {
+  const { client } = strapi.db.connection
+  const name = String(
+    (client as { config?: { client?: unknown } }).config?.client
+  )
+
+  return /^(?:pg|postgres(?:ql)?)$/.test(name)
 }

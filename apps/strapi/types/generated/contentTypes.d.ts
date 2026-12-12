@@ -512,7 +512,7 @@ export interface ApiDirectionDirection extends Struct.CollectionTypeSchema {
 export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
   collectionName: "doctors"
   info: {
-    description: "One of the clinic's dentists, filled in once and picked wherever the site names them: the team blocks, the works gallery and the treatment stages."
+    description: "One of the clinic's dentists, filled in once and picked wherever the site names them: the team blocks, the works gallery, the treatment stages and their own page, which the cards link to."
     displayName: "Doctor"
     pluralName: "doctors"
     singularName: "doctor"
@@ -521,6 +521,7 @@ export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
     draftAndPublish: false
   }
   attributes: {
+    about: Schema.Attribute.Text
     avatar: Schema.Attribute.Component<"utilities.basic-image", false>
     createdAt: Schema.Attribute.DateTime
     createdBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
@@ -530,14 +531,21 @@ export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
       "manyToMany",
       "api::direction.direction"
     >
+    facts: Schema.Attribute.Component<"shared.fact", true> &
+      Schema.Attribute.SetMinMax<{ max: 2 }, number>
+    lead: Schema.Attribute.Text
     locale: Schema.Attribute.String & Schema.Attribute.Private
     localizations: Schema.Attribute.Relation<"oneToMany", "api::doctor.doctor"> &
       Schema.Attribute.Private
     name: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique
+    nameGenitive: Schema.Attribute.String
+    page: Schema.Attribute.Relation<"oneToOne", "api::page.page">
     photo: Schema.Attribute.Component<"utilities.basic-image", false>
     publishedAt: Schema.Attribute.DateTime
+    quote: Schema.Attribute.Text
+    role: Schema.Attribute.String
     shortName: Schema.Attribute.String
     specialty: Schema.Attribute.String
     subdirections: Schema.Attribute.Relation<
@@ -784,6 +792,8 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
         "utilities.tip-tap-rich-text",
         "sections.price-list",
         "sections.price-catalog",
+        "sections.doctor-hero",
+        "sections.doctor-about",
         "sections.map",
         "sections.symptoms",
         "sections.steps",

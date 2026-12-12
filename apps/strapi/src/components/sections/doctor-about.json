@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_sections_doctor_abouts",
+  "info": {
+    "displayName": "Doctor about",
+    "icon": "information",
+    "description": "«Про лікаря» on a doctor's page: their quote, a paragraph, their training, the procedures they do and a card to book them. The words are the doctor's, from the doctor whose page this is; the block holds only the headings."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "default": "Про лікаря"
+    },
+    "educationTitle": {
+      "type": "string",
+      "default": "Освіта та кваліфікація"
+    },
+    "servicesTitle": {
+      "type": "string",
+      "default": "Напрямки лікаря"
+    },
+    "servicesLink": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.link"
+    },
+    "bookingNote": {
+      "type": "string",
+      "default": "Зателефонуйте або залиште заявку"
+    }
+  },
+  "config": {}
+}

@@ -304,6 +304,10 @@ async function runMigrations() {
   )
   const { addPricesMenuLink } = require(path.join(migrations, "prices-menu.js"))
   const { linkDoctors } = require(path.join(migrations, "doctor-links.js"))
+  const { keepCaseStudyChips } = require(
+    path.join(migrations, "case-study-chips.js")
+  )
+  const { addDoctorPages } = require(path.join(migrations, "doctor-pages.js"))
 
   // Each logs its own failure and says whether it had one: the seed is not
   // done if one did.
@@ -323,7 +327,12 @@ async function runMigrations() {
   }
 
   if (!onlyMode) {
-    results.push(await addPricesMenuLink(strapi), await linkDoctors(strapi))
+    results.push(
+      await addPricesMenuLink(strapi),
+      await linkDoctors(strapi),
+      await keepCaseStudyChips(strapi),
+      await addDoctorPages(strapi)
+    )
   }
 
   if (results.includes(false)) {

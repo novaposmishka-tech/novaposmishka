@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_sections_doctor_heroes",
+  "info": {
+    "displayName": "Doctor hero",
+    "icon": "user",
+    "description": "The top of a doctor's page: their role, name, lead, the booking and phone buttons, the clinic's rating beside the doctor's facts, and their photograph. All but the rating and the button's words come from the doctor whose page this is."
+  },
+  "options": {},
+  "attributes": {
+    "bookLabel": {
+      "type": "string",
+      "default": "Записатися до лікаря"
+    },
+    "rating": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.rating"
+    }
+  },
+  "config": {}
+}
