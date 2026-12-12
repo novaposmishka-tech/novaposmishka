@@ -10,6 +10,7 @@ import { ErrorBoundary } from "@/components/elementary/ErrorBoundary"
 import { Reveal } from "@/components/elementary/Reveal"
 import { PageContentComponents } from "@/components/page-builder"
 import StrapiStructuredData from "@/components/page-builder/components/seo-utilities/StrapiStructuredData"
+import { isLeftWithoutDoctor } from "@/lib/doctor-page"
 import { logger } from "@/lib/logging"
 import { fetchPage } from "@/lib/strapi-api/content/server"
 import { cn } from "@/lib/styles"
@@ -32,6 +33,12 @@ export default function StrapiPageView({ params, searchParams }: Props) {
 
   const data = response?.data
   if (data?.content == null) {
+    notFound()
+  }
+
+  // A doctor's page no doctor has any more is gone, as far as the reader is
+  // concerned: not found rather than empty (lib/doctor-page.ts).
+  if (use(isLeftWithoutDoctor(data))) {
     notFound()
   }
 

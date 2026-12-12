@@ -4,6 +4,12 @@ import type { DirectionEntry } from "@/lib/directions"
 
 type Work = Data.ContentType<"api::work.work">
 
+/** A dentist and their own page, where they have one. */
+export type DoctorPageRef = {
+  readonly documentId: string
+  readonly page?: null | { documentId: string }
+}
+
 /** One piece of work as a card shows it. */
 export type CaseItem = Pick<Work, "id" | "caption" | "before" | "after"> & {
   readonly doctor?: Work["doctor"] | null
@@ -25,12 +31,15 @@ export type CaseGroup = {
  * a direction's page the direction's, and anywhere else every direction that
  * has works, in the directions' order. The works come in their own order.
  * A work filed under a procedure but not a direction counts under the
- * procedure's direction.
+ * procedure's direction. On a doctor's own page it is that doctor's works,
+ * under their directions — none, where they have none yet, rather than the
+ * clinic's under their name.
  */
 export function galleryGroups(
   pageDocumentId: string | undefined,
   directions: readonly DirectionEntry[],
-  works: readonly CaseItem[]
+  works: readonly CaseItem[],
+  doctors: readonly DoctorPageRef[] = []
 ): CaseGroup[] {
   const directionOfProcedure = new Map<string, string>()
   for (const direction of directions) {
@@ -68,10 +77,17 @@ export function galleryGroups(
     )
   }
 
+  const doctor =
+    pageDocumentId &&
+    doctors.find((entry) => entry.page?.documentId === pageDocumentId)
+  const shown = doctor
+    ? works.filter((work) => work.doctor?.documentId === doctor.documentId)
+    : works
+
   return directions.flatMap((entry) =>
     tab(
       entry,
-      works.filter((work) => directionOf(work) === entry.documentId)
+      shown.filter((work) => directionOf(work) === entry.documentId)
     )
   )
 }

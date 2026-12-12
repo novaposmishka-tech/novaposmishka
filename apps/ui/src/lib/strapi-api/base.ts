@@ -22,6 +22,7 @@ export const API_ENDPOINTS: Partial<Record<UID.ContentType, string>> = {
   "api::redirect.redirect": "/redirects",
   "api::work.work": "/works",
   "api::direction.direction": "/directions",
+  "api::doctor.doctor": "/doctors",
   "api::price-category.price-category": "/price-categories",
 } as const
 

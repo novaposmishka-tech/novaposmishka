@@ -8,6 +8,8 @@ import StrapiCarousel from "@/components/page-builder/components/sections/Strapi
 import StrapiCaseStudy from "@/components/page-builder/components/sections/StrapiCaseStudy"
 import StrapiContacts from "@/components/page-builder/components/sections/StrapiContacts"
 import StrapiCTABanner from "@/components/page-builder/components/sections/StrapiCTABanner"
+import StrapiDoctorAbout from "@/components/page-builder/components/sections/StrapiDoctorAbout"
+import StrapiDoctorHero from "@/components/page-builder/components/sections/StrapiDoctorHero"
 import StrapiDoctors from "@/components/page-builder/components/sections/StrapiDoctors"
 import StrapiFaq from "@/components/page-builder/components/sections/StrapiFaq"
 import { StrapiFeaturesList } from "@/components/page-builder/components/sections/StrapiFeaturesList"
@@ -58,6 +60,8 @@ export const PageContentComponents: Partial<
   "sections.features-list": StrapiFeaturesList,
   "sections.cta-banner": StrapiCTABanner,
   "sections.contacts": StrapiContacts,
+  "sections.doctor-about": StrapiDoctorAbout,
+  "sections.doctor-hero": StrapiDoctorHero,
   "sections.doctors": StrapiDoctors,
   "sections.results": StrapiResults,
   "sections.map": StrapiMap,

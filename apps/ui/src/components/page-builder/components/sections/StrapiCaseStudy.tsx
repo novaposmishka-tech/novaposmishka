@@ -54,10 +54,14 @@ export async function StrapiCaseStudy({
   const clip = formatStrapiMediaUrl(videoUrl)
   const id = caseStudyId(title)
 
-  // Where the page also lists the works, the frame shows a case in the grid's
-  // place once its chip is chosen, and not before. On its own it just stands.
+  // Where the page also lists the works with the case studies' chips, the
+  // frame shows a case in the grid's place once its chip is chosen, and not
+  // before. On its own, or by a works block without the chips, it just
+  // stands: nothing there would ever open it.
   const besideGallery = page?.content?.some(
-    (section) => section?.__component === "sections.results"
+    (section) =>
+      section?.__component === "sections.results" &&
+      section.showCaseStudies === true
   )
 
   const study = (

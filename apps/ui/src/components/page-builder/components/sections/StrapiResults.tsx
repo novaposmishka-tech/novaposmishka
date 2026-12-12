@@ -9,8 +9,11 @@ import { Container } from "@/components/elementary/Container"
 import StrapiLink from "@/components/page-builder/components/utilities/StrapiLink"
 import Typography from "@/components/typography"
 import { caseStudyId } from "@/lib/case-studies"
+import { isDoctorPage } from "@/lib/doctor-page"
+import { logError } from "@/lib/logging"
 import {
   fetchDirections,
+  fetchDoctors,
   fetchPage,
   fetchWorks,
 } from "@/lib/strapi-api/content/server"
@@ -30,21 +33,44 @@ export async function StrapiResults({
 
   // The works are entries of their own; which of them stand here depends on
   // the page — a procedure's, a direction's, or any other (lib/works.ts).
-  const [directions, works] = await Promise.all([
+  // On a doctor's own page, theirs (lib/works.ts).
+  // The doctors only matter on a doctor's page: elsewhere they are not read.
+  const doctorPage = isDoctorPage(page)
+  const [directions, works, doctors] = await Promise.all([
     fetchDirections(),
     fetchWorks(),
+    doctorPage ? readDoctors() : [],
   ])
-  const groups = galleryGroups(page?.documentId, directions, works)
+  // A doctor's page that cannot tell whose it is — the doctors unread, or no
+  // doctor linked to it — shows no works rather than the clinic's under the
+  // doctor's heading.
+  if (
+    doctorPage &&
+    !doctors?.some((doctor) => doctor.page?.documentId === page?.documentId)
+  ) {
+    return <div hidden />
+  }
+
+  const groups = galleryGroups(
+    page?.documentId,
+    directions,
+    works,
+    doctors ?? []
+  )
 
   // Nothing to show: the block would be a heading over an empty band.
+  // Hidden, not nothing, so the page drops its spacing too.
   if (groups.length === 0) {
-    return null
+    return <div hidden />
   }
 
   const isCarousel = display !== "grid"
   const [t, caseLinks] = await Promise.all([
     getTranslations("results"),
-    caseStudyLinks(page, link, pageParams?.locale),
+    // Only where the editor asked for them.
+    component.showCaseStudies
+      ? caseStudyLinks(page, link, pageParams?.locale)
+      : [],
   ])
 
   return (
@@ -119,6 +145,20 @@ export async function StrapiResults({
       </Wrapper>
     </section>
   )
+}
+
+/**
+ * The dentists, to tell a doctor's page. Null where they cannot be read,
+ * which costs a doctor's page its works and no other page anything.
+ */
+async function readDoctors() {
+  try {
+    return await fetchDoctors()
+  } catch (error) {
+    logError(error, "The doctors could not be read for the works")
+
+    return null
+  }
 }
 
 /**

@@ -6,7 +6,7 @@ import { draftMode } from "next/headers"
 import type { Locale } from "next-intl"
 
 import type { DirectionEntry } from "@/lib/directions"
-import type { DoctorTeamEntry } from "@/lib/doctors"
+import type { DoctorTeamEntry, PageDoctor, TeamDoctor } from "@/lib/doctors"
 import { logNonBlockingError } from "@/lib/logging"
 import type { PriceCategoryEntry } from "@/lib/prices"
 import { PublicStrapiClient } from "@/lib/strapi-api"
@@ -309,8 +309,16 @@ export async function fetchDirections() {
 const TEAM_DOCTOR = {
   fields: ["name", "specialty"],
   // The training too: an editor may set the block to the team's layout,
-  // which lists it and describes it to search engines.
-  populate: { photo: IMAGE, credentials: true },
+  // which lists it and describes it to search engines. And the page the
+  // card links to, with its robots: only a page open to search is linked.
+  populate: {
+    photo: IMAGE,
+    credentials: true,
+    page: {
+      fields: ["fullPath"],
+      populate: { seo: { fields: ["metaRobots"] } },
+    },
+  },
 }
 
 /**
@@ -339,6 +347,88 @@ export async function fetchDoctorTeams() {
     return response.data as unknown as DoctorTeamEntry[]
   } catch (e: unknown) {
     rethrow("Error fetching the doctors' directions", e)
+  }
+}
+
+/**
+ * Every dentist, in the order they were added, as the «Лікарі» block shows
+ * them: what a doctor's page lists as the clinic's other doctors, and what
+ * tells the works block whose page it stands on. Read under the pages' tag.
+ */
+export async function fetchDoctors() {
+  try {
+    const response = await PublicStrapiClient.fetchAll(
+      "api::doctor.doctor",
+      { ...TEAM_DOCTOR, sort: ["id:asc"] } as never,
+      cmsCache(undefined, [PAGE_TAG])
+    )
+
+    return response.data as unknown as TeamDoctor[]
+  } catch (e: unknown) {
+    rethrow("Error fetching the doctors", e)
+  }
+}
+
+/** A procedure as a doctor's page lists it: a card linking to its page. */
+const DOCTOR_SERVICE = {
+  fields: ["name", "description", "order"],
+  populate: { image: IMAGE, page: { fields: ["fullPath"] } },
+}
+
+/**
+ * The dentist whose page this is, with all their page shows: their words,
+ * photographs and training, and the directions and procedures they work in.
+ * Null where no doctor links to the page. Read under the pages' tag, which
+ * Strapi sends when a doctor changes.
+ */
+export async function fetchPageDoctor(pageDocumentId: string) {
+  try {
+    const response = await PublicStrapiClient.fetchAll(
+      "api::doctor.doctor",
+      {
+        filters: { page: { documentId: { $eq: pageDocumentId } } },
+        fields: [
+          "name",
+          "shortName",
+          "specialty",
+          "role",
+          "nameGenitive",
+          "lead",
+          "quote",
+          "about",
+        ],
+        populate: {
+          photo: IMAGE,
+          avatar: IMAGE,
+          credentials: true,
+          facts: true,
+          directions: {
+            fields: ["name", "order"],
+            sort: ["order:asc", "name:asc"],
+            populate: {
+              icon: IMAGE,
+              subdirections: {
+                ...DOCTOR_SERVICE,
+                sort: ["order:asc", "name:asc"],
+              },
+            },
+          },
+          subdirections: {
+            ...DOCTOR_SERVICE,
+            sort: ["order:asc", "name:asc"],
+            populate: {
+              ...DOCTOR_SERVICE.populate,
+              direction: { fields: ["name"], populate: { icon: IMAGE } },
+            },
+          },
+        },
+      } as never,
+      cmsCache(undefined, [PAGE_TAG])
+    )
+
+    return (response.data[0] ?? null) as unknown as PageDoctor | null
+  } catch (e: unknown) {
+    rethrow("Error fetching the page's doctor", e)
   }
 }
 

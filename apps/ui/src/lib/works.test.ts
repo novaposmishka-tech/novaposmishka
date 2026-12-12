@@ -78,3 +78,34 @@ describe("galleryGroups", () => {
     ])
   })
 })
+
+const byDoctor = (item: CaseItem, doctor: string): CaseItem => ({
+  ...item,
+  doctor: { documentId: doctor } as CaseItem["doctor"],
+})
+const doctorWorks = [
+  byDoctor(work(1, "ortho"), "shevchuk"),
+  byDoctor(work(2, "therapy", "cleaning"), "kamenchuk"),
+  byDoctor(work(3, "therapy"), "shevchuk"),
+]
+const doctors = [
+  { documentId: "shevchuk", page: { documentId: "shevchuk-page" } },
+  { documentId: "honcharuk", page: { documentId: "honcharuk-page" } },
+]
+
+describe("galleryGroups on a doctor's page", () => {
+  it("shows the doctor's works under their directions", () => {
+    expect(
+      ids(galleryGroups("shevchuk-page", directions, doctorWorks, doctors))
+    ).toEqual([
+      ["Терапія", [3]],
+      ["Ортодонтія", [1]],
+    ])
+  })
+
+  it("shows none for a doctor without works, not the clinic's", () => {
+    expect(
+      galleryGroups("honcharuk-page", directions, doctorWorks, doctors)
+    ).toEqual([])
+  })
+})

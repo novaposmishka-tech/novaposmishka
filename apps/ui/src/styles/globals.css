@@ -306,3 +306,139 @@
 .dark .icon--invert-on-dark {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(1.05);
 }
+
+/* A doctor's page, as the designer's handoff animates it.
+
+   The hero is what is on screen on arrival, so it plays as the page loads:
+   its lines come up one after another, the name's two lines rise out of a
+   mask, the photograph opens out of a smaller frame with the doctor rising
+   into it, and the tooth behind them sways. «Про лікаря» waits for the reader,
+   as every block below the first does (`data-reveal`), and then sends its
+   left column in from the left and its right one from the right, the
+   training's dots popping as they land. An element sets its own delay in
+   `--d`. Run backwards-filled, as the rest of the site's motion is, and not
+   at all for a reader who asked for less motion. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .doctor-in {
+      animation: rise 0.8s var(--ease-doctor) var(--d, 0ms) backwards;
+    }
+
+    .doctor-line {
+      animation: doctor-line 0.9s var(--ease-doctor) var(--d, 0ms) backwards;
+    }
+
+    .doctor-photo {
+      animation: doctor-photo 1s var(--ease-doctor) backwards;
+    }
+
+    .doctor-figure {
+      animation: doctor-figure 1s var(--ease-doctor) 250ms backwards;
+    }
+
+    .doctor-watermark {
+      animation: doctor-sway 7s ease-in-out infinite alternate;
+    }
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-reveal=""] :is(.doctor-from-left, .doctor-from-right) > * {
+      opacity: 0;
+    }
+
+    [data-reveal="in"] .doctor-from-left > * {
+      animation: doctor-from-left 0.8s var(--ease-doctor) var(--d, 0ms)
+        backwards;
+    }
+
+    [data-reveal="in"] .doctor-from-right > * {
+      animation: doctor-from-right 0.8s var(--ease-doctor) var(--d, 0ms)
+        backwards;
+    }
+
+    [data-reveal="in"] .doctor-dot {
+      animation: doctor-dot 0.6s var(--ease-doctor) var(--d, 0ms) backwards;
+    }
+  }
+}
+
+@theme {
+  --ease-doctor: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes doctor-line {
+  from {
+    translate: 0 2.25rem;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    translate: none;
+    clip-path: inset(0 0 -20% 0);
+  }
+}
+
+@keyframes doctor-photo {
+  from {
+    opacity: 0;
+    clip-path: inset(12% 8% 0 8% round var(--photo-radius, 2.5rem));
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 round var(--photo-radius, 2.5rem));
+  }
+}
+
+@keyframes doctor-figure {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes doctor-sway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+    scale: 1.03;
+  }
+}
+
+@keyframes doctor-from-left {
+  from {
+    opacity: 0;
+    translate: -1.125rem 0;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes doctor-from-right {
+  from {
+    opacity: 0;
+    translate: 1.125rem 0;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes doctor-dot {
+  0% {
+    scale: 0;
+  }
+  60% {
+    scale: 1.6;
+  }
+  100% {
+    scale: 1;
+  }
+}
