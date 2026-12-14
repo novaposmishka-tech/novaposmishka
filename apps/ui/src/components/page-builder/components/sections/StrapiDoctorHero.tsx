@@ -96,10 +96,13 @@ export async function StrapiDoctorHero({
             </span>
           )}
 
-          <h1 className="m-0 text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.01em] lg:text-[clamp(3rem,5.6vw,4.5rem)]">
+          <h1 className="m-0! text-[2.5rem]! leading-[1.08]! font-semibold tracking-[-0.01em] lg:text-[clamp(3rem,5.6vw,4.5rem)]!">
             {lines.map((line, index) => (
               <span
-                key={line}
+                // Lines of one text field: two may read the same, and they
+                // never move.
+                // eslint-disable-next-line react/no-array-index-key
+                key={`${index}-${line}`}
                 className={cn(
                   "doctor-line block",
                   index === 0
