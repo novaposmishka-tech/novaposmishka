@@ -8,7 +8,6 @@ import { Container } from "@/components/elementary/Container"
 import { CountUpText } from "@/components/elementary/CountUpText"
 import { BookPill, PhonePill } from "@/components/elementary/PillLinks"
 import { PointerEffects } from "@/components/elementary/PointerEffects"
-import { ScrollProgress } from "@/components/elementary/ScrollProgress"
 import { StrapiBasicImage } from "@/components/page-builder/components/utilities/StrapiBasicImage"
 import { readClinicPhone } from "@/lib/doctor-page"
 import { formatAmount } from "@/lib/prices"
@@ -36,9 +35,8 @@ const CHIP_PLACES = [
  * It plays in as the page loads — see `.doctor-in`, `.device-*` and the rest
  * in globals.css — and its facts count up. Under a mouse the device, its
  * orbits and its cards drift against the pointer, each by its own depth
- * (`PointerEffects`). A bar along the top of the window shows how far down
- * the page the reader is. All of it holds still for a reader who asked for
- * less motion.
+ * (`PointerEffects`). All of it holds still for a reader who asked for less
+ * motion.
  */
 export async function StrapiDeviceHero({
   component,
@@ -58,7 +56,6 @@ export async function StrapiDeviceHero({
 
   return (
     <section>
-      <ScrollProgress />
       <PointerEffects />
       <Container className="flex flex-col">
         <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-2 lg:gap-12">
