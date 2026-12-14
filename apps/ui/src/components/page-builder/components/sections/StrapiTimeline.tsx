@@ -59,15 +59,22 @@ export function StrapiTimeline({
                   } as CSSProperties
                 }
               >
-                <span className="timeline-dot bg-brand-gradient flex size-10.5 items-center justify-center rounded-full text-sm font-semibold text-white shadow-[0_0_0_6px_#fff]">
+                {/* On the line at a desktop; without the line, inside the
+                    card, so the number does not hang apart from its step. */}
+                <span className="timeline-dot bg-brand-gradient hidden size-10.5 items-center justify-center rounded-full text-sm font-semibold text-white shadow-[0_0_0_6px_#fff] lg:flex">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <div className="flex flex-1 flex-col gap-2.5 rounded-[20px] bg-[#f2f4f8] p-5.5">
-                  {step.time && (
-                    <span className="text-brand-teal self-start rounded-full bg-white px-2.5 py-1 text-[0.8125rem] font-semibold">
-                      {step.time}
+                  <div className="flex items-center gap-3 lg:contents">
+                    <span className="timeline-dot bg-brand-gradient flex size-9 flex-none items-center justify-center rounded-full text-[0.8125rem] font-semibold text-white lg:hidden">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
-                  )}
+                    {step.time && (
+                      <span className="text-brand-teal self-start rounded-full bg-white px-2.5 py-1 text-[0.8125rem] font-semibold max-lg:self-center">
+                        {step.time}
+                      </span>
+                    )}
+                  </div>
                   <span className="text-brand-ink text-lg font-semibold">
                     {step.title}
                   </span>
