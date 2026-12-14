@@ -59,6 +59,7 @@ import {
 import { advantageSets } from "../seed/baseline/advantage-sets.mjs"
 import { casesPage, works } from "../seed/baseline/cases.mjs"
 import { contactsPage } from "../seed/baseline/contacts.mjs"
+import { diagnosticsPage } from "../seed/baseline/diagnostics.mjs"
 import { directions } from "../seed/baseline/directions.mjs"
 import { doctors, doctorsPage } from "../seed/baseline/doctors.mjs"
 import { feedbacksPage } from "../seed/baseline/feedbacks.mjs"
@@ -111,6 +112,7 @@ try {
     pricesPage,
     ...subservicePages,
     servicesIndexPage,
+    diagnosticsPage,
   ]
 
   if (onlyMode) {
@@ -155,11 +157,36 @@ try {
         .findMany({ fields: ["name"] })
     ).map((set) => [set.name, set.documentId])
   )
-  const resolve = (data) =>
-    resolveSetRefs(
-      resolveDoctorRefs(resolveMedia(data), doctorIds, missingDoctors),
-      setIds
+  // The price list's lines the blocks show, by name (priceRef). A fresh
+  // database has none yet — the start-up migrations fill the list only once
+  // the directions exist — so the pages that lost a reference are written
+  // again after it is filled (see runMigrations).
+  const priceIds = new Map()
+  const readPriceIds = async () => {
+    priceIds.clear()
+    const prices = await strapi
+      .documents("api::price.price")
+      .findMany({ fields: ["name"], limit: -1 })
+    for (const price of prices) {
+      priceIds.set(price.name, price.documentId)
+    }
+  }
+  await readPriceIds()
+  let missingPrices = new Set()
+  const unpriced = []
+  const resolve = (data) => {
+    const withDoctors = resolveDoctorRefs(
+      resolveMedia(data),
+      doctorIds,
+      missingDoctors
     )
+
+    return resolvePriceRefs(
+      resolveSetRefs(withDoctors, setIds),
+      priceIds,
+      missingPrices
+    )
+  }
 
   // Pages first: the navbar and the service cards link to them by slug, and
   // those links need documentIds that only exist once the pages do.
@@ -180,13 +207,26 @@ try {
       continue
     }
 
+    // The prices this page's references miss, kept apart: they are only
+    // lost, and only reported, if the page is written.
     const dropped = new Set()
+    const pricesBefore = missingPrices
+    missingPrices = new Set()
     const data = resolvePageLinks(resolve(page), pageIds, dropped)
+    const pagePrices = missingPrices
+    missingPrices = pricesBefore
 
     pageIds.set(page.slug, await seedPage(page.slug, data))
 
-    if (dropped.size > 0 && written.has(page.fullPath)) {
+    if (!written.has(page.fullPath)) {
+      continue
+    }
+    if (dropped.size > 0) {
       unlinked.push(page)
+    }
+    if (pagePrices.size > 0) {
+      unpriced.push(page)
+      for (const name of pagePrices) missingPrices.add(name)
     }
   }
 
@@ -196,7 +236,7 @@ try {
 
   // Parents last: the index is the parent of pages seeded before it.
   const placed = []
-  for (const page of [...servicePages, ...subservicePages]) {
+  for (const page of [...servicePages, ...subservicePages, diagnosticsPage]) {
     if (onlyMode && !only.has(page.slug)) {
       continue
     }
@@ -263,7 +303,24 @@ try {
   // are picked again — on those pages alone: a table an editor emptied on a
   // page left as it was stays empty. With --only, which touches nothing but
   // the pages it names, that is all; the rest waits for the next start.
-  await runMigrations()
+  await runMigrations(async () => {
+    if (unpriced.length === 0) {
+      return
+    }
+
+    // The list is there now: the pages whose lines it lacked get them.
+    await readPriceIds()
+    missingPrices = new Set()
+    for (const page of unpriced) {
+      await seedPage(page.slug, link(page), { relink: true })
+    }
+  })
+
+  if (missingPrices.size > 0) {
+    console.warn(
+      `[seed:content] Dropped ${missingPrices.size} reference(s) to prices the list does not have: ${[...missingPrices].join(", ")}`
+    )
+  }
 
   console.log("[seed:content] Done.")
 } catch (error) {
@@ -297,7 +354,7 @@ async function shutDown() {
  * The start-up migrations that need the pages, from the compiled app, and
  * the lines of the procedure pages this run wrote.
  */
-async function runMigrations() {
+async function runMigrations(repricePages) {
   const migrations = path.join(appDir, "dist", "src", "migrations")
   const { fillPriceCatalog, pickProcedurePrices } = require(
     path.join(migrations, "price-catalog.js")
@@ -316,6 +373,10 @@ async function runMigrations() {
   if (!onlyMode) {
     results.push(await fillPriceCatalog(strapi))
   }
+
+  // Before the procedure pages pick their lines: writing a page again
+  // empties its price tables.
+  await repricePages()
 
   if (written.size > 0) {
     results.push(
@@ -744,6 +805,43 @@ function resolveDoctorRefs(value, doctorIds, missing) {
 }
 
 /**
+ * Turns every `priceRef()` marker into the Price entry's documentId, and
+ * drops it where the list has no line of that name.
+ */
+function resolvePriceRefs(value, priceIds, missing) {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => resolvePriceRefs(item, priceIds, missing))
+      .filter((item) => item !== undefined)
+  }
+
+  if (value === null || typeof value !== "object") {
+    return value
+  }
+
+  if (typeof value.__price === "string") {
+    const documentId = priceIds.get(value.__price)
+
+    if (documentId == null) {
+      missing.add(value.__price)
+    }
+
+    // Undefined drops the key in the callers above.
+    return documentId ?? undefined
+  }
+
+  const out = {}
+  for (const [key, item] of Object.entries(value)) {
+    const resolved = resolvePriceRefs(item, priceIds, missing)
+    if (resolved !== undefined) {
+      out[key] = resolved
+    }
+  }
+
+  return out
+}
+
+/**
  * Hangs a page under the one its `__parentSlug` names, which is what Strapi
  * builds the breadcrumb trail from.
  *
@@ -854,7 +952,7 @@ async function seedPage(label, { __parentSlug, ...page }, { relink } = {}) {
 
   console.log(
     relink
-      ? `[seed:content] Page ${label}: linked to the pages seeded after it.`
+      ? `[seed:content] Page ${label}: written again with the links or prices it lacked.`
       : `[seed:content] Page ${label}: ${existing ? "replaced" : "created"} and published.`
   )
 

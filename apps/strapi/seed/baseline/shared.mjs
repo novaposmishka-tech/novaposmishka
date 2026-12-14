@@ -71,6 +71,14 @@ export const doctorRef = (name) => ({ __doctor: name.normalize("NFC") })
 export const advantageSetRef = (name) => ({ __advantageSet: name })
 
 /**
+ * A line of the price list, by its name, for a block to show with its price.
+ * The seeder swaps it for the Price entry's documentId, or drops it where the
+ * list has no such line yet — on a fresh database the list is made after the
+ * pages, so the block's cards are an editor's to pick there.
+ */
+export const priceRef = (name) => ({ __price: name })
+
+/**
  * A link to another seeded page, by slug. The seeder swaps the marker for the
  * page's documentId once every page exists — a relation, so the link follows
  * the page if its path ever changes.
