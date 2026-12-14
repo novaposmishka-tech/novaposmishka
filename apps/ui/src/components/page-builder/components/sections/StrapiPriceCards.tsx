@@ -2,7 +2,6 @@ import "server-only"
 
 import type { Data } from "@repo/strapi-types"
 import { ArrowRight } from "lucide-react"
-import type { CSSProperties } from "react"
 
 import { Container } from "@/components/elementary/Container"
 import { LeadFormLink } from "@/components/elementary/LeadFormLink"
@@ -21,9 +20,9 @@ import type { PageBuilderComponentProps } from "@/types/general"
  * is gone from the list is left out. A link to all the prices sits by the
  * heading.
  *
- * The cards rise one after another as the block comes into view, and then
- * their prices pop. Under a mouse a card leans toward the pointer with a
- * glow under it (`PointerEffects`).
+ * The cards rise one after another as the block comes into view; the prices
+ * themselves hold still, to be read. Under a mouse a card lifts a little with
+ * a glow under it (`PointerEffects`).
  */
 export function StrapiPriceCards({
   component,
@@ -60,10 +59,9 @@ export function StrapiPriceCards({
           data-stagger
           className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,22.5rem),1fr))] gap-4 p-0"
         >
-          {cards.map((card, index) => (
+          {cards.map((card) => (
             <li
               key={card.id}
-              data-tilt
               data-spotlight
               className="lift relative flex flex-col gap-2.5 overflow-hidden rounded-3xl bg-white p-6 shadow-[0_0_0_1px_#eef0f4,0_6px_24px_-14px_rgba(20,40,60,.18)] hover:shadow-[0_0_0_1px_#e3e7ee,0_22px_40px_-22px_rgba(6,47,58,.45)] sm:min-h-57.5"
             >
@@ -82,10 +80,7 @@ export function StrapiPriceCards({
               )}
               <div className="relative mt-auto flex items-center justify-between gap-3 border-t border-[#eef0f4] pt-2.5">
                 <span className="whitespace-nowrap">
-                  <span
-                    className="price-pop text-brand-teal text-2xl font-semibold"
-                    style={{ "--d": `${1450 + index * 80}ms` } as CSSProperties}
-                  >
+                  <span className="text-brand-teal text-2xl font-semibold">
                     {card.price &&
                       formatAmount(card.price.amount ?? 0, card.price.amountTo)}
                   </span>{" "}

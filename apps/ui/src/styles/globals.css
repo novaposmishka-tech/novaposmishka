@@ -677,11 +677,6 @@
       animation: timeline-dot 0.6s var(--ease-doctor) var(--dot, 0ms) backwards;
     }
 
-    [data-reveal="in"] .price-pop {
-      display: inline-block;
-      animation: price-pop 0.55s var(--ease-doctor) var(--d, 0ms);
-    }
-
     [data-reveal="in"] .dose-bar.dose-ours {
       animation:
         grow-x 1.4s var(--ease-doctor) var(--d, 0ms) backwards,
@@ -775,13 +770,6 @@
   }
   100% {
     scale: 1;
-  }
-}
-
-@keyframes price-pop {
-  50% {
-    scale: 1.18;
-    color: var(--color-brand-light);
   }
 }
 
