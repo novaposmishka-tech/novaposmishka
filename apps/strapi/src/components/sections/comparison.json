@@ -1,0 +1,43 @@
+{
+  "collectionName": "components_sections_comparisons",
+  "info": {
+    "displayName": "Comparison",
+    "icon": "layout",
+    "description": "The usual way against this one: a heading and a line, a picture with a label over it, and two columns compared line by line, with a booking button under them."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "image": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.basic-image"
+    },
+    "imageLabel": {
+      "type": "string"
+    },
+    "beforeLabel": {
+      "type": "string",
+      "required": true
+    },
+    "afterLabel": {
+      "type": "string",
+      "required": true
+    },
+    "rows": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.comparison-row"
+    },
+    "bookLabel": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

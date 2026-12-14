@@ -1,0 +1,40 @@
+{
+  "collectionName": "components_shared_scan_tabs",
+  "info": {
+    "displayName": "Scan tab",
+    "icon": "search",
+    "description": "One tab of «what a scan shows»: the concern it answers, what the scan shows for it, and the study recommended, which is an entry of the price list — its name and price are shown from there. The points are written one per line."
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "icon": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.basic-image"
+    },
+    "kicker": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "text"
+    },
+    "points": {
+      "type": "text"
+    },
+    "photo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.basic-image"
+    },
+    "price": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::price.price"
+    }
+  },
+  "config": {}
+}

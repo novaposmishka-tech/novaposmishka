@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_sections_timelines",
+  "info": {
+    "displayName": "Timeline",
+    "icon": "clock",
+    "description": "How a visit goes, as numbered steps along a line that fills in as it comes into view."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "steps": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.timeline-step"
+    }
+  },
+  "config": {}
+}

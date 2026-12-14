@@ -1,0 +1,41 @@
+{
+  "collectionName": "components_sections_device_features",
+  "info": {
+    "displayName": "Device features",
+    "icon": "award",
+    "description": "Why this device: a kicker, a title and badges, a large photograph with a caption, and the device's features as cards beside it."
+  },
+  "options": {},
+  "attributes": {
+    "kicker": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "badges": {
+      "type": "component",
+      "repeatable": true,
+      "component": "utilities.text"
+    },
+    "image": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.basic-image"
+    },
+    "imageNote": {
+      "type": "string"
+    },
+    "imageTitle": {
+      "type": "string"
+    },
+    "features": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.icon-card",
+      "max": 4
+    }
+  },
+  "config": {}
+}

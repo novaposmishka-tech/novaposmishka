@@ -92,7 +92,16 @@
         "sections.steps",
         "sections.advantages",
         "sections.service-explorer",
-        "sections.subservices"
+        "sections.subservices",
+        "sections.device-hero",
+        "sections.scan-counter",
+        "sections.comparison",
+        "sections.scan-guide",
+        "sections.dose-comparison",
+        "sections.device-features",
+        "sections.timeline",
+        "sections.price-cards",
+        "sections.gallery"
       ]
     },
     "children": {

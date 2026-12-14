@@ -68,6 +68,24 @@ const populateOverrides = [
     },
   },
   {
+    // The price the device hero's note quotes, from the list.
+    componentUid: "sections.device-hero",
+    mergeWithGeneratedPopulate: true,
+    overridePopulate: { price: { fields: ["amount", "amountTo"] } },
+  },
+  {
+    // The study a scan tab recommends, as its card names and prices it.
+    componentUid: "shared.scan-tab",
+    mergeWithGeneratedPopulate: true,
+    overridePopulate: { price: { fields: ["name", "amount", "amountTo"] } },
+  },
+  {
+    // The study a price card shows, by its name and price in the list.
+    componentUid: "shared.price-card",
+    mergeWithGeneratedPopulate: true,
+    overridePopulate: { price: { fields: ["name", "amount", "amountTo"] } },
+  },
+  {
     componentUid: "shared.case-stage",
     mergeWithGeneratedPopulate: true,
     overridePopulate: { doctor: doctorSignature },

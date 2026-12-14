@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_shared_captioned_images",
+  "info": {
+    "displayName": "Captioned image",
+    "icon": "picture",
+    "description": "A photograph with a short caption laid over its corner."
+  },
+  "options": {},
+  "attributes": {
+    "image": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.basic-image"
+    },
+    "caption": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

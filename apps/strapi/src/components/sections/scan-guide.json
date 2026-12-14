@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_sections_scan_guides",
+  "info": {
+    "displayName": "Scan guide",
+    "icon": "search",
+    "description": "«What a scan shows»: a tab for each concern, and under them the chosen tab's points beside a card with the study recommended for it and its price."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "tabs": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.scan-tab"
+    },
+    "bookLabel": {
+      "type": "string",
+      "default": "Записатися →"
+    }
+  },
+  "config": {}
+}

@@ -1,0 +1,51 @@
+{
+  "collectionName": "components_sections_device_heroes",
+  "info": {
+    "displayName": "Device hero",
+    "icon": "monitor",
+    "description": "The top of a page about a piece of equipment: a tag, a title of up to three lines (one per line; the second is set in and coloured), the lead, the booking and phone buttons, a price note with the amount of the price list entry it picks, and the device in a ring with cards floating beside it. A row of facts closes it."
+  },
+  "options": {},
+  "attributes": {
+    "tag": {
+      "type": "string"
+    },
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "lead": {
+      "type": "text"
+    },
+    "bookLabel": {
+      "type": "string",
+      "default": "Записатися →"
+    },
+    "priceNote": {
+      "type": "string"
+    },
+    "price": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::price.price"
+    },
+    "image": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.basic-image"
+    },
+    "chips": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.device-chip",
+      "max": 3
+    },
+    "facts": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.fact",
+      "max": 4
+    }
+  },
+  "config": {}
+}

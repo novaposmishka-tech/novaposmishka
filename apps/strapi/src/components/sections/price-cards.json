@@ -1,0 +1,30 @@
+{
+  "collectionName": "components_sections_price_cards",
+  "info": {
+    "displayName": "Price cards",
+    "icon": "priceTag",
+    "description": "Studies as cards with their prices, read from the price list, a booking button on each, and a link to all the prices."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "link": {
+      "type": "component",
+      "repeatable": false,
+      "component": "utilities.link"
+    },
+    "cards": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.price-card"
+    },
+    "bookLabel": {
+      "type": "string",
+      "default": "Записатися →"
+    }
+  },
+  "config": {}
+}

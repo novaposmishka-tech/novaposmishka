@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_shared_device_chips",
+  "info": {
+    "displayName": "Device chip",
+    "icon": "star",
+    "description": "A small card floating beside the device in a hero: a short mark in a tile («DE»), a caption over a value. A dark one stands out from the white."
+  },
+  "options": {},
+  "attributes": {
+    "mark": {
+      "type": "string",
+      "maxLength": 4
+    },
+    "label": {
+      "type": "string"
+    },
+    "value": {
+      "type": "string",
+      "required": true
+    },
+    "dark": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "config": {}
+}

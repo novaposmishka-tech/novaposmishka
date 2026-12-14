@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_timeline_steps",
+  "info": {
+    "displayName": "Timeline step",
+    "icon": "clock",
+    "description": "A step of a numbered timeline: how long it takes, what it is, and a line about it."
+  },
+  "options": {},
+  "attributes": {
+    "time": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text"
+    }
+  },
+  "config": {}
+}

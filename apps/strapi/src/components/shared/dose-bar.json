@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_shared_dose_bars",
+  "info": {
+    "displayName": "Dose bar",
+    "icon": "chartBubble",
+    "description": "One bar of a dose comparison: what it is, its dose as written, and the bar's length as a share of the longest. The clinic's own bars are drawn bright."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "value": {
+      "type": "string",
+      "required": true
+    },
+    "share": {
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "default": 10,
+      "required": true
+    },
+    "ours": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "config": {}
+}

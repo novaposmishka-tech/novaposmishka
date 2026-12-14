@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_shared_price_cards",
+  "info": {
+    "displayName": "Price card",
+    "icon": "priceTag",
+    "description": "A study as a card: a tag over its name and price, both read from the price list entry it picks, and a line about it."
+  },
+  "options": {},
+  "attributes": {
+    "tag": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "description": {
+      "type": "text"
+    },
+    "price": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::price.price"
+    }
+  },
+  "config": {}
+}

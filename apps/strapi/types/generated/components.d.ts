@@ -1083,9 +1083,309 @@ export interface UtilitiesTipTapRichText extends Struct.ComponentSchema {
   }
 }
 
+export interface SectionsDeviceHero extends Struct.ComponentSchema {
+  collectionName: "components_sections_device_heroes"
+  info: {
+    description: "The top of a page about a piece of equipment: a tag, a title of up to three lines (one per line; the second is set in and coloured), the lead, the booking and phone buttons, a price note with the amount of the price list entry it picks, and the device in a ring with cards floating beside it. A row of facts closes it."
+    displayName: "Device hero"
+    icon: "monitor"
+  }
+  attributes: {
+    bookLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Записатися →">
+    chips: Schema.Attribute.Component<"shared.device-chip", true> &
+      Schema.Attribute.SetMinMax<{ max: 3 }, number>
+    facts: Schema.Attribute.Component<"shared.fact", true> &
+      Schema.Attribute.SetMinMax<{ max: 4 }, number>
+    image: Schema.Attribute.Component<"utilities.basic-image", false>
+    lead: Schema.Attribute.Text
+    price: Schema.Attribute.Relation<"oneToOne", "api::price.price">
+    priceNote: Schema.Attribute.String
+    tag: Schema.Attribute.String
+    title: Schema.Attribute.Text &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsScanCounter extends Struct.ComponentSchema {
+  collectionName: "components_sections_scan_counters"
+  info: {
+    description: "A dark block about how the device works: a kicker, a title and a paragraph with up to three small figures under it, beside a ring whose number counts up as it comes into view."
+    displayName: "Scan counter"
+    icon: "refresh"
+  }
+  attributes: {
+    count: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<{ min: 0 }, number>
+    countLabel: Schema.Attribute.String
+    kicker: Schema.Attribute.String
+    stats: Schema.Attribute.Component<"shared.fact", true> &
+      Schema.Attribute.SetMinMax<{ max: 3 }, number>
+    text: Schema.Attribute.Text
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsComparison extends Struct.ComponentSchema {
+  collectionName: "components_sections_comparisons"
+  info: {
+    description: "The usual way against this one: a heading and a line, a picture with a label over it, and two columns compared line by line, with a booking button under them."
+    displayName: "Comparison"
+    icon: "layout"
+  }
+  attributes: {
+    afterLabel: Schema.Attribute.String &
+      Schema.Attribute.Required
+    beforeLabel: Schema.Attribute.String &
+      Schema.Attribute.Required
+    bookLabel: Schema.Attribute.String
+    description: Schema.Attribute.Text
+    image: Schema.Attribute.Component<"utilities.basic-image", false>
+    imageLabel: Schema.Attribute.String
+    rows: Schema.Attribute.Component<"shared.comparison-row", true>
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsScanGuide extends Struct.ComponentSchema {
+  collectionName: "components_sections_scan_guides"
+  info: {
+    description: "«What a scan shows»: a tab for each concern, and under them the chosen tab's points beside a card with the study recommended for it and its price."
+    displayName: "Scan guide"
+    icon: "search"
+  }
+  attributes: {
+    bookLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Записатися →">
+    description: Schema.Attribute.Text
+    tabs: Schema.Attribute.Component<"shared.scan-tab", true>
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsDoseComparison extends Struct.ComponentSchema {
+  collectionName: "components_sections_dose_comparisons"
+  info: {
+    description: "A dark block on safety: a kicker, a title, a paragraph and its points, beside bars comparing doses, which grow as the block comes into view."
+    displayName: "Dose comparison"
+    icon: "shield"
+  }
+  attributes: {
+    bars: Schema.Attribute.Component<"shared.dose-bar", true>
+    chartTitle: Schema.Attribute.String
+    kicker: Schema.Attribute.String
+    note: Schema.Attribute.String
+    points: Schema.Attribute.Component<"utilities.text", true>
+    text: Schema.Attribute.Text
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsDeviceFeatures extends Struct.ComponentSchema {
+  collectionName: "components_sections_device_features"
+  info: {
+    description: "Why this device: a kicker, a title and badges, a large photograph with a caption, and the device's features as cards beside it."
+    displayName: "Device features"
+    icon: "award"
+  }
+  attributes: {
+    badges: Schema.Attribute.Component<"utilities.text", true>
+    features: Schema.Attribute.Component<"shared.icon-card", true> &
+      Schema.Attribute.SetMinMax<{ max: 4 }, number>
+    image: Schema.Attribute.Component<"utilities.basic-image", false>
+    imageNote: Schema.Attribute.String
+    imageTitle: Schema.Attribute.String
+    kicker: Schema.Attribute.String
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsTimeline extends Struct.ComponentSchema {
+  collectionName: "components_sections_timelines"
+  info: {
+    description: "How a visit goes, as numbered steps along a line that fills in as it comes into view."
+    displayName: "Timeline"
+    icon: "clock"
+  }
+  attributes: {
+    steps: Schema.Attribute.Component<"shared.timeline-step", true>
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsPriceCards extends Struct.ComponentSchema {
+  collectionName: "components_sections_price_cards"
+  info: {
+    description: "Studies as cards with their prices, read from the price list, a booking button on each, and a link to all the prices."
+    displayName: "Price cards"
+    icon: "priceTag"
+  }
+  attributes: {
+    bookLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Записатися →">
+    cards: Schema.Attribute.Component<"shared.price-card", true>
+    link: Schema.Attribute.Component<"utilities.link", false>
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SectionsGallery extends Struct.ComponentSchema {
+  collectionName: "components_sections_galleries"
+  info: {
+    description: "Photographs under a heading: the first large, the next two beside it."
+    displayName: "Gallery"
+    icon: "picture"
+  }
+  attributes: {
+    images: Schema.Attribute.Component<"shared.captioned-image", true> &
+      Schema.Attribute.SetMinMax<{ max: 3 }, number>
+    title: Schema.Attribute.String
+  }
+}
+
+export interface SharedDeviceChip extends Struct.ComponentSchema {
+  collectionName: "components_shared_device_chips"
+  info: {
+    description: "A small card floating beside the device in a hero: a short mark in a tile («DE»), a caption over a value. A dark one stands out from the white."
+    displayName: "Device chip"
+    icon: "star"
+  }
+  attributes: {
+    dark: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>
+    label: Schema.Attribute.String
+    mark: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{ maxLength: 4 }>
+    value: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SharedComparisonRow extends Struct.ComponentSchema {
+  collectionName: "components_shared_comparison_rows"
+  info: {
+    description: "One line of a two-column comparison: how the usual way does it, and how this one does."
+    displayName: "Comparison row"
+    icon: "bulletList"
+  }
+  attributes: {
+    after: Schema.Attribute.String &
+      Schema.Attribute.Required
+    before: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SharedScanTab extends Struct.ComponentSchema {
+  collectionName: "components_shared_scan_tabs"
+  info: {
+    description: "One tab of «what a scan shows»: the concern it answers, what the scan shows for it, and the study recommended, which is an entry of the price list — its name and price are shown from there. The points are written one per line."
+    displayName: "Scan tab"
+    icon: "search"
+  }
+  attributes: {
+    headline: Schema.Attribute.Text
+    icon: Schema.Attribute.Component<"utilities.basic-image", false>
+    kicker: Schema.Attribute.String
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required
+    photo: Schema.Attribute.Component<"utilities.basic-image", false>
+    points: Schema.Attribute.Text
+    price: Schema.Attribute.Relation<"oneToOne", "api::price.price">
+  }
+}
+
+export interface SharedDoseBar extends Struct.ComponentSchema {
+  collectionName: "components_shared_dose_bars"
+  info: {
+    description: "One bar of a dose comparison: what it is, its dose as written, and the bar's length as a share of the longest. The clinic's own bars are drawn bright."
+    displayName: "Dose bar"
+    icon: "chartBubble"
+  }
+  attributes: {
+    label: Schema.Attribute.String &
+      Schema.Attribute.Required
+    ours: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>
+    share: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<{ min: 0; max: 100 }, number> &
+      Schema.Attribute.DefaultTo<10>
+    value: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SharedTimelineStep extends Struct.ComponentSchema {
+  collectionName: "components_shared_timeline_steps"
+  info: {
+    description: "A step of a numbered timeline: how long it takes, what it is, and a line about it."
+    displayName: "Timeline step"
+    icon: "clock"
+  }
+  attributes: {
+    text: Schema.Attribute.Text
+    time: Schema.Attribute.String
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required
+  }
+}
+
+export interface SharedPriceCard extends Struct.ComponentSchema {
+  collectionName: "components_shared_price_cards"
+  info: {
+    description: "A study as a card: a tag over its name and price, both read from the price list entry it picks, and a line about it."
+    displayName: "Price card"
+    icon: "priceTag"
+  }
+  attributes: {
+    description: Schema.Attribute.Text
+    price: Schema.Attribute.Relation<"oneToOne", "api::price.price">
+    tag: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{ maxLength: 8 }>
+  }
+}
+
+export interface SharedCaptionedImage extends Struct.ComponentSchema {
+  collectionName: "components_shared_captioned_images"
+  info: {
+    description: "A photograph with a short caption laid over its corner."
+    displayName: "Captioned image"
+    icon: "picture"
+  }
+  attributes: {
+    caption: Schema.Attribute.String
+    image: Schema.Attribute.Component<"utilities.basic-image", false>
+  }
+}
+
 declare module "@strapi/strapi" {
   export module Public {
     export interface ComponentSchemas {
+      "sections.device-hero": SectionsDeviceHero
+      "sections.scan-counter": SectionsScanCounter
+      "sections.comparison": SectionsComparison
+      "sections.scan-guide": SectionsScanGuide
+      "sections.dose-comparison": SectionsDoseComparison
+      "sections.device-features": SectionsDeviceFeatures
+      "sections.timeline": SectionsTimeline
+      "sections.price-cards": SectionsPriceCards
+      "sections.gallery": SectionsGallery
+      "shared.device-chip": SharedDeviceChip
+      "shared.comparison-row": SharedComparisonRow
+      "shared.scan-tab": SharedScanTab
+      "shared.dose-bar": SharedDoseBar
+      "shared.timeline-step": SharedTimelineStep
+      "shared.price-card": SharedPriceCard
+      "shared.captioned-image": SharedCaptionedImage
       "elements.footer-item": ElementsFooterItem
       "forms.contact-form": FormsContactForm
       "forms.lead-form": FormsLeadForm

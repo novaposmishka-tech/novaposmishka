@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_sections_galleries",
+  "info": {
+    "displayName": "Gallery",
+    "icon": "picture",
+    "description": "Photographs under a heading: the first large, the next two beside it."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "images": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.captioned-image",
+      "max": 3
+    }
+  },
+  "config": {}
+}

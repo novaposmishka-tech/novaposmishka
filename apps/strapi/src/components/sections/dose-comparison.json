@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_sections_dose_comparisons",
+  "info": {
+    "displayName": "Dose comparison",
+    "icon": "shield",
+    "description": "A dark block on safety: a kicker, a title, a paragraph and its points, beside bars comparing doses, which grow as the block comes into view."
+  },
+  "options": {},
+  "attributes": {
+    "kicker": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text"
+    },
+    "points": {
+      "type": "component",
+      "repeatable": true,
+      "component": "utilities.text"
+    },
+    "chartTitle": {
+      "type": "string"
+    },
+    "bars": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.dose-bar"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}
