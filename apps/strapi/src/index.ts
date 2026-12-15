@@ -12,6 +12,7 @@ import { replaceDirectionLists } from "./migrations/direction-lists"
 import { fixDoctorCredentials } from "./migrations/doctor-credentials"
 import { linkDoctors } from "./migrations/doctor-links"
 import { addDoctorPages } from "./migrations/doctor-pages"
+import { addKidsProcedurePages } from "./migrations/kids-procedure-pages"
 import { fillPriceCatalog } from "./migrations/price-catalog"
 import { addPricesMenuLink } from "./migrations/prices-menu"
 import { addScanGuideStudies } from "./migrations/scan-guide-studies"
@@ -77,4 +78,6 @@ async function runStartupMigrations(strapi: Core.Strapi) {
   await keepCaseStudyChips(strapi)
   await addDoctorPages(strapi)
   await addScanGuideStudies(strapi)
+  // After the price list, whose lines the new pages' tables pick.
+  await addKidsProcedurePages(strapi)
 }
