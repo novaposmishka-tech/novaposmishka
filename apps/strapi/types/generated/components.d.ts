@@ -1165,7 +1165,7 @@ export interface SectionsScanGuide extends Struct.ComponentSchema {
       Schema.Attribute.DefaultTo<"Яке саме дослідження потрібне — визначить лікар після огляду. Іноді достатньо одного знімка, іноді потрібно поєднати кілька.">
     price: Schema.Attribute.Relation<"oneToOne", "api::price.price">
     priceNote: Schema.Attribute.String &
-      Schema.Attribute.DefaultTo<"Будь-яке дослідження">
+      Schema.Attribute.DefaultTo<"Дослідження — від">
     tabs: Schema.Attribute.Component<"shared.scan-tab", true>
     title: Schema.Attribute.String &
       Schema.Attribute.Required

@@ -365,6 +365,9 @@ async function runMigrations(repricePages) {
     path.join(migrations, "case-study-chips.js")
   )
   const { addDoctorPages } = require(path.join(migrations, "doctor-pages.js"))
+  const { updateDiagnosticsPrices } = require(
+    path.join(migrations, "diagnostics-prices.js")
+  )
 
   // Each logs its own failure and says whether it had one: the seed is not
   // done if one did.
@@ -373,6 +376,11 @@ async function runMigrations(repricePages) {
   if (!onlyMode) {
     results.push(await fillPriceCatalog(strapi))
   }
+
+  // Before the pages look their lines up again: a list made before December
+  // 2026 has the diagnostics lines the pages name only once this has run —
+  // with --only too, whose pages would otherwise lose those prices.
+  results.push(await updateDiagnosticsPrices(strapi))
 
   // Before the procedure pages pick their lines: writing a page again
   // empties its price tables.

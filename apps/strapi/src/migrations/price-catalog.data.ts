@@ -34,7 +34,9 @@ export const CATALOG: CatalogCategory[] = [
       ["Прицільна рентгенографія", 200],
       ["Панорамний знімок зубів (ОПТГ), 2 щелепи", 500],
       ["КТ (комп'ютерна томографія) 1 щелепи", 500],
-      ["КТ скронево-нижньощелепного суглобу", 500],
+      ["КТ (комп'ютерна томографія) 2 щелеп", 1000],
+      ["КТ 2 щелеп та скронево-нижньощелепних суглобів", 1500],
+      ["КТ скронево-нижньощелепного суглобу (1 сторона)", 500],
       ["КТ кореневих каналів 2-3 зубів", 500],
       ["Телерентгенографія (ТРГ) у боковій проекції", 500],
       ["ТРГ у прямій проекції", 500],
@@ -429,6 +431,16 @@ export const PRICES_TITLES: Record<string, string> = {
   hnatolohiia: "Ціни на гнатологічні послуги",
 }
 
+/**
+ * The names lines of the list went by before, by the name they have now: a
+ * list made before the rename (./diagnostics-prices.ts) still has the old
+ * one until that migration runs, and a table picks the line under either.
+ */
+export const FORMER_NAMES: Record<string, string> = {
+  "КТ скронево-нижньощелепного суглобу (1 сторона)":
+    "КТ скронево-нижньощелепного суглобу",
+}
+
 /** A line of the list: its category, by direction and name, then its own name. */
 type Pick = [direction: string | null, category: string, price: string]
 
@@ -624,12 +636,12 @@ export const PROCEDURE_PRICES: Record<string, Pick[]> = {
   ],
   "suhlobova-diahnostyka": [
     [null, "Обстеження", "Розгорнута консультація"],
-    [null, "Обстеження", "КТ скронево-нижньощелепного суглобу"],
+    [null, "Обстеження", "КТ скронево-нижньощелепного суглобу (1 сторона)"],
     [null, "Обстеження", "Телерентгенографія (ТРГ) у боковій проекції"],
   ],
   "splint-terapiia": [
     [null, "Обстеження", "Розгорнута консультація"],
-    [null, "Обстеження", "КТ скронево-нижньощелепного суглобу"],
+    [null, "Обстеження", "КТ скронево-нижньощелепного суглобу (1 сторона)"],
     [OD, "Апарати та капи", "Каппа суглобова"],
   ],
 }

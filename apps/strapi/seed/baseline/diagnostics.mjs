@@ -16,7 +16,9 @@ import { CLINIC_NAME, image, pageLink, priceRef } from "./shared.mjs"
 
 const PANORAMA = "Панорамний знімок зубів (ОПТГ), 2 щелепи"
 const JAW = "КТ (комп'ютерна томографія) 1 щелепи"
-const JOINT = "КТ скронево-нижньощелепного суглобу"
+const JAWS = "КТ (комп'ютерна томографія) 2 щелеп"
+const JAWS_JOINTS = "КТ 2 щелеп та скронево-нижньощелепних суглобів"
+const JOINT = "КТ скронево-нижньощелепного суглобу (1 сторона)"
 const CANALS = "КТ кореневих каналів 2-3 зубів"
 const TRG_SIDE = "Телерентгенографія (ТРГ) у боковій проекції"
 const TRG_FRONT = "ТРГ у прямій проекції"
@@ -54,7 +56,7 @@ export const diagnosticsPage = {
   seo: {
     metaTitle: "3D-діагностика зубів у Житомирі — «Нова Посмішка»",
     metaDescription:
-      "КТ, панорамний знімок і ТРГ на томографі Axeos від Dentsply Sirona: точний діагноз за 20 секунд з мінімальною дозою. Будь-яке дослідження — 500 грн.",
+      "КТ, панорамний знімок і ТРГ на томографі Axeos від Dentsply Sirona: точний діагноз за 20 секунд з мінімальною дозою. Дослідження — від 500 грн.",
     applicationName: CLINIC_NAME,
     // Kept out of search until the clinic approves the page; the editor
     // then sets it to "all".
@@ -68,9 +70,9 @@ export const diagnosticsPage = {
       title: "Бачимо більше,\nніж звичайний\nзнімок",
       lead: "Діагностика на німецькому томографі Axeos від Dentsply Sirona: точний діагноз за 20 секунд з мінімальною дозою опромінення.",
       bookLabel: "Записатися на знімок →",
-      priceNote: "Будь-яке дослідження —",
-      // The panoramic study, the first most patients take; the note says
-      // "any", so the studies are kept at one price.
+      priceNote: "Дослідження — від",
+      // The panoramic study, the first most patients take, at the lowest
+      // price a study has: the note says "from".
       price: priceRef(PANORAMA),
       image: image("diagnostyka-device", "Томограф Axeos від Dentsply Sirona"),
       chips: [
@@ -143,8 +145,8 @@ export const diagnosticsPage = {
       description:
         "Оберіть напрямок лікування — покажемо, що лікар побачить на знімку. Вид дослідження підбирає лікар після огляду.",
       note: "Яке саме дослідження потрібне — визначить лікар після огляду. Іноді достатньо одного знімка, іноді потрібно поєднати кілька.",
-      priceNote: "Будь-яке дослідження",
-      // The studies are kept at one price; the panoramic one stands for it.
+      priceNote: "Дослідження — від",
+      // The lowest price a study has, the panoramic one's: "from".
       price: priceRef(PANORAMA),
       bookLabel: "Записатися →",
       tabs: [
@@ -332,6 +334,18 @@ export const diagnosticsPage = {
           price: priceRef(JAW),
           description:
             "3D-модель щелепи: кістка під імплант, зуби мудрості, кісти.",
+        },
+        {
+          tag: "3D",
+          price: priceRef(JAWS),
+          description:
+            "Обидві щелепи в 3D: план імплантації, ортодонтії чи протезування всього рота.",
+        },
+        {
+          tag: "3D",
+          price: priceRef(JAWS_JOINTS),
+          description:
+            "Щелепи й суглоби одним знімком — для гнатолога та складних планів лікування.",
         },
         {
           tag: "3D",

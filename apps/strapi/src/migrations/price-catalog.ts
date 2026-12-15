@@ -1,7 +1,12 @@
 import type { Core } from "@strapi/strapi"
 
 import { withMigrationLock } from "./lock"
-import { CATALOG, PRICES_TITLES, PROCEDURE_PRICES } from "./price-catalog.data"
+import {
+  CATALOG,
+  FORMER_NAMES,
+  PRICES_TITLES,
+  PROCEDURE_PRICES,
+} from "./price-catalog.data"
 import { logError, logger } from "../utils/logging"
 
 /**
@@ -501,7 +506,13 @@ function lineIds(
   path: string | null
 ) {
   return lines.flatMap((line) => {
-    const price = priceIds.get(key(...line))
+    const [direction, category, name] = line
+    const former = FORMER_NAMES[name]
+    const price =
+      priceIds.get(key(direction, category, name)) ??
+      (former === undefined
+        ? undefined
+        : priceIds.get(key(direction, category, former)))
 
     if (price === undefined) {
       logger.warn("A procedure's price is not in the list", {

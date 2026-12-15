@@ -16,10 +16,11 @@ import { logError, logger } from "../utils/logging"
  * Each tab used to name one study, a line of the price list, as the one to
  * book. In December 2026 the clinic asked for each treatment to list the
  * studies it may call for instead, since the doctor picks which after an
- * examination, with the one price any study costs under them. The tab's
- * price link went with the old field; here each tab the seed wrote is given
- * its studies, by its name, and each block the price of the panoramic study,
- * the note and the price's caption. The paragraph under the title is moved
+ * examination, with the price they start from under them (the studies cost
+ * 500, 1 000 or 1 500 since ./diagnostics-prices.ts). The tab's price link
+ * went with the old field; here each tab the seed wrote is given its studies,
+ * by its name, and each block the price of the panoramic study, the cheapest,
+ * the note and the price's caption, «Дослідження — від». The paragraph under the title is moved
  * to the new wording where it still reads as seeded.
  *
  * Done once, the first time there are blocks to look at: a tab an editor
@@ -37,7 +38,7 @@ const LOCK = "migrations:scan-guide-studies"
 const PANORAMA = "Панорамний знімок зубів (ОПТГ), 2 щелепи"
 const NOTE =
   "Яке саме дослідження потрібне — визначить лікар після огляду. Іноді достатньо одного знімка, іноді потрібно поєднати кілька."
-const PRICE_NOTE = "Будь-яке дослідження"
+const PRICE_NOTE = "Дослідження — від"
 const OLD_DESCRIPTION =
   "Оберіть, що вас турбує — підкажемо потрібне дослідження."
 const DESCRIPTION =

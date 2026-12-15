@@ -8,6 +8,7 @@ import { registerAutoRevalidateMiddleware } from "./documentMiddlewares/revalida
 import { registerAdminUserSubscriber } from "./lifeCycles/adminUser"
 import { registerUserSubscriber } from "./lifeCycles/user"
 import { keepCaseStudyChips } from "./migrations/case-study-chips"
+import { updateDiagnosticsPrices } from "./migrations/diagnostics-prices"
 import { replaceDirectionLists } from "./migrations/direction-lists"
 import { fixDoctorCredentials } from "./migrations/doctor-credentials"
 import { linkDoctors } from "./migrations/doctor-links"
@@ -71,6 +72,8 @@ export default {
 /** The start-up migrations, one after the other; each catches its own errors. */
 async function runStartupMigrations(strapi: Core.Strapi) {
   await fillPriceCatalog(strapi)
+  // Before anything that picks the list's lines by name: it renames one.
+  await updateDiagnosticsPrices(strapi)
   await addPricesMenuLink(strapi)
   await fixDoctorCredentials(strapi)
   await linkDoctors(strapi)

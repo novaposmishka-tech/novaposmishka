@@ -25,7 +25,7 @@
     },
     "priceNote": {
       "type": "string",
-      "default": "Будь-яке дослідження"
+      "default": "Дослідження — від"
     },
     "price": {
       "type": "relation",
