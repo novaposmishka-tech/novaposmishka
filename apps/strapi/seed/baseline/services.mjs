@@ -15,6 +15,7 @@
  */
 
 import { CARD_PHOTOS } from "./card-photos.mjs"
+import { DIRECTION_PAGES } from "./direction-blocks.data.mjs"
 import { DIRECTION_DOCTORS, doctorsBlock } from "./doctor-links.mjs"
 import { priceList } from "./prices.mjs"
 import {
@@ -149,6 +150,40 @@ const GNATHOLOGY_FAQ = [
   ],
 ]
 
+/**
+ * A direction page's signs to see the doctor and its questions, after its
+ * list of procedures (./direction-blocks.data.mjs), as the gnathology page
+ * has them.
+ */
+function directionBlocks(slug) {
+  const text = DIRECTION_PAGES.find((page) => page.slug === slug)
+
+  return [
+    {
+      __component: "sections.symptoms",
+      title: text.symptomsTitle,
+      items: text.symptoms.map(([title, icon], index) => ({
+        title,
+        icon,
+        image: image(`card-${slug}-s${index + 1}`, text.photos[index]),
+      })),
+      callToAction: {
+        name: "Впізнали себе? Запишіться на огляд",
+        description: "Огляд і план лікування — за 1 візит",
+        link: anchor("Записатися на огляд", "#lead-form-section"),
+      },
+    },
+    {
+      __component: "sections.faq",
+      layout: "cards",
+      title: text.faqTitle,
+      subTitle:
+        "Не знайшли відповіді? Залиште заявку або зателефонуйте — адміністратор підкаже чи з’єднає з лікарем.",
+      accordions: text.faq.map(([question, answer]) => ({ question, answer })),
+    },
+  ]
+}
+
 /** The card on the homepage each page belongs to, and its path. */
 export const SERVICE_SLUGS = [
   { card: "Терапія", slug: "terapiia" },
@@ -168,9 +203,9 @@ export const servicePages = [
     title: "Стоматолог-терапевт в Житомирі",
     breadcrumbTitle: "Терапія",
     seo: {
-      metaTitle: "Стоматолог-терапевт в Житомирі",
+      metaTitle: "Стоматолог-терапевт в Житомирі: лікування карієсу, каналів",
       metaDescription:
-        "Наша мета – забезпечити Вас здоровими та естетично гарними зубами, дбаючи про Ваш комфорт та безболісність процедур. Довіртеся нашим фахівцям для досягненн",
+        "Лікування карієсу та пульпіту, пломби від 800 грн, лікування каналів під мікроскопом. Стоматолог-терапевт у Житомирі — під анестезією, без болю.",
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/terapiia",
@@ -179,7 +214,7 @@ export const servicePages = [
         "@type": "MedicalProcedure",
         name: "Терапія",
         description:
-          "Наша мета – забезпечити Вас здоровими та естетично гарними зубами, дбаючи про Ваш комфорт та безболісність процедур. Довіртеся нашим фахівцям для досягненн",
+          "Лікування карієсу та пульпіту, пломби від 800 грн, лікування каналів під мікроскопом. Стоматолог-терапевт у Житомирі — під анестезією, без болю.",
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -202,6 +237,7 @@ export const servicePages = [
         "Наша стоматологія пропонує широкий спектр послуг, включаючи:",
         "Наша команда готова надати Вам індивідуальну консультацію та розробити план лікування, який відповідає Вашим потребам та бюджету."
       ),
+      ...directionBlocks("terapiia"),
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на терапевтичні послуги"),
     ],
@@ -213,9 +249,9 @@ export const servicePages = [
     title: "Протезування зубів в Житомирі",
     breadcrumbTitle: "Ортопедія",
     seo: {
-      metaTitle: "Протезування зубів в Житомирі",
+      metaTitle: "Протезування зубів в Житомирі: коронки, вініри, протези",
       metaDescription:
-        "Посмішка – це Ваша візитна картка, і ми зробимо все, щоб вона була ідеальною!",
+        "Коронки від 3 500 грн, цирконій, керамічні вініри, знімні протези та протезування на імплантах. Протезування зубів у Житомирі — план після огляду.",
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/ortopediia",
@@ -224,7 +260,7 @@ export const servicePages = [
         "@type": "MedicalProcedure",
         name: "Ортопедія",
         description:
-          "Посмішка – це Ваша візитна картка, і ми зробимо все, щоб вона була ідеальною!",
+          "Коронки від 3 500 грн, цирконій, керамічні вініри, знімні протези та протезування на імплантах. Протезування зубів у Житомирі — план після огляду.",
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -247,6 +283,7 @@ export const servicePages = [
         "Чому варто обрати протезування зубів?",
         "Оберіть послуги протезування в нашій клініці та насолоджуйтеся здоровою та привабливою посмішкою щодня!"
       ),
+      ...directionBlocks("ortopediia"),
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на протезування зубів"),
     ],
@@ -258,9 +295,9 @@ export const servicePages = [
     title: "Стоматолог-хірург в Житомирі",
     breadcrumbTitle: "Хірургія",
     seo: {
-      metaTitle: "Стоматолог-хірург в Житомирі",
+      metaTitle: "Стоматолог-хірург в Житомирі: імплантація, видалення зубів",
       metaDescription:
-        "Наша клініка пропонує передові методи хірургічної стоматології для Вас і Вашої сім’ї. Ми розуміємо, що зуби – це важлива частина Вашого життя, і ми готові ",
+        "Імплантація зубів від 14 000 грн, видалення зуба мудрості, синус-ліфтинг і кісткова пластика. Стоматолог-хірург у Житомирі — під анестезією.",
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/khirurhiia",
@@ -269,7 +306,7 @@ export const servicePages = [
         "@type": "MedicalProcedure",
         name: "Хірургія",
         description:
-          "Наша клініка пропонує передові методи хірургічної стоматології для Вас і Вашої сім’ї. Ми розуміємо, що зуби – це важлива частина Вашого життя, і ми готові ",
+          "Імплантація зубів від 14 000 грн, видалення зуба мудрості, синус-ліфтинг і кісткова пластика. Стоматолог-хірург у Житомирі — під анестезією.",
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -292,6 +329,7 @@ export const servicePages = [
         "Наші хірургічні послуги включають:",
         "Запишіться на консультацію до наших хірургів і переконайтеся у високому рівні надання послуг які ми пропонуємо."
       ),
+      ...directionBlocks("khirurhiia"),
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на хірургічні послуги"),
     ],
@@ -303,9 +341,9 @@ export const servicePages = [
     title: "Ортодонт в Житомирі",
     breadcrumbTitle: "Ортодонтія",
     seo: {
-      metaTitle: "Ортодонт в Житомирі",
+      metaTitle: "Ортодонт в Житомирі: брекети та елайнери, ціни",
       metaDescription:
-        "Ортодонтичне лікування може змінити Вашу посмішку та покращити функцію щелеп. Наші професійні ортодонти допоможуть Вам вибрати найкращий метод для досягнен",
+        "Брекети від 10 000 грн за щелепу, елайнери, апарати для дітей. Ортодонт у Житомирі вирівняє зуби й виправить прикус. Консультація — від 500 грн.",
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/ortodontiia",
@@ -314,7 +352,7 @@ export const servicePages = [
         "@type": "MedicalProcedure",
         name: "Ортодонтія",
         description:
-          "Ортодонтичне лікування може змінити Вашу посмішку та покращити функцію щелеп. Наші професійні ортодонти допоможуть Вам вибрати найкращий метод для досягнен",
+          "Брекети від 10 000 грн за щелепу, елайнери, апарати для дітей. Ортодонт у Житомирі вирівняє зуби й виправить прикус. Консультація — від 500 грн.",
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -337,6 +375,7 @@ export const servicePages = [
         "Що Ви повинні знати про ортодонтичне лікування:",
         "Не відкладайте свою мрію про прекрасну посмішку - звертайтеся до нас.​"
       ),
+      ...directionBlocks("ortodontiia"),
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на ортодонтичні послуги"),
     ],
@@ -348,9 +387,9 @@ export const servicePages = [
     title: "Пародонтологія в Житомирі",
     breadcrumbTitle: "Пародонтологія",
     seo: {
-      metaTitle: "Пародонтологія в Житомирі",
+      metaTitle: "Пародонтолог в Житомирі: лікування ясен, чистка зубів",
       metaDescription:
-        "Захворювання ясен – це не вирок, ваша посмішка знову може стати ідеальною.",
+        "Кровоточать ясна, хитаються зуби, неприємний запах? Пародонтолог у Житомирі: лікування пародонтиту, кюретаж, професійна чистка від 800 грн.",
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/parodontolohiia",
@@ -359,7 +398,7 @@ export const servicePages = [
         "@type": "MedicalProcedure",
         name: "Пародонтологія",
         description:
-          "Захворювання ясен – це не вирок, ваша посмішка знову може стати ідеальною.",
+          "Кровоточать ясна, хитаються зуби, неприємний запах? Пародонтолог у Житомирі: лікування пародонтиту, кюретаж, професійна чистка від 800 грн.",
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -382,6 +421,7 @@ export const servicePages = [
         "Своєчасний візит до пародонтолога вкрай важливий:​",
         "У нашій клініці ми пропонуємо сучасні методи лікування та профілактики захворювань ясен, щоб забезпечити вам здорову та гарну посмішку."
       ),
+      ...directionBlocks("parodontolohiia"),
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на пародонтологічні послуги"),
     ],
@@ -393,9 +433,9 @@ export const servicePages = [
     title: "Дитячий стоматолог в Житомирі",
     breadcrumbTitle: "Дитяча стоматологія",
     seo: {
-      metaTitle: "Дитячий стоматолог в Житомирі",
+      metaTitle: "Дитячий стоматолог в Житомирі: лікування молочних зубів",
       metaDescription:
-        "У нашій клініці ми розуміємо, що здоров’я зубів Вашої дитини – це справа важлива та відповідальна. Наша команда досвідчених дитячих стоматологів пропонує н",
+        "Дитячий стоматолог у Житомирі: перші огляди, лікування молочних зубів, герметизація фісур і виправлення прикусу. Адаптація для дітей, які бояться.",
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/dytiacha-stomatolohiia",
@@ -404,7 +444,7 @@ export const servicePages = [
         "@type": "MedicalProcedure",
         name: "Дитяча стоматологія",
         description:
-          "У нашій клініці ми розуміємо, що здоров’я зубів Вашої дитини – це справа важлива та відповідальна. Наша команда досвідчених дитячих стоматологів пропонує н",
+          "Дитячий стоматолог у Житомирі: перші огляди, лікування молочних зубів, герметизація фісур і виправлення прикусу. Адаптація для дітей, які бояться.",
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -427,6 +467,7 @@ export const servicePages = [
         "Наша дитяча стоматологія включає в себе:",
         "Допоможемо Вашим дітям вирости зі здоровою посмішкою та переконанням, що відвідування стоматолога - це приємна та важлива частина їхнього дорослого життя"
       ),
+      ...directionBlocks("dytiacha-stomatolohiia"),
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на дитячу стоматологію"),
     ],
