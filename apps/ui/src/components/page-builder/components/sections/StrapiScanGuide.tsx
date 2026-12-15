@@ -19,12 +19,14 @@ import Typography from "@/components/typography"
 import { formatAmount } from "@/lib/prices"
 import type { PageBuilderComponentProps } from "@/types/general"
 
-type Tab = NonNullable<Data.Component<"sections.scan-guide">["tabs"]>[number]
+type Guide = Data.Component<"sections.scan-guide">
+type Tab = NonNullable<Guide["tabs"]>[number]
 
 /**
- * «What a scan shows»: a row of tabs, one for each concern, and under it a
- * pane with the chosen tab's headline and points beside a card naming the
- * study recommended for it, with its price from the price list and a
+ * «What a scan shows»: a row of tabs, one for each treatment, and under it a
+ * pane with the chosen tab's headline and points beside a card listing the
+ * studies it may call for — the doctor picks which, as the note under them
+ * says — with the one price any study costs, from the price list, and a
  * booking button. The row scrolls sideways on a phone.
  *
  * Once the block is in view, a tab picked plays in: its icon gives a little
@@ -35,7 +37,7 @@ type Tab = NonNullable<Data.Component<"sections.scan-guide">["tabs"]>[number]
 export function StrapiScanGuide({
   component,
 }: PageBuilderComponentProps & {
-  component: Data.Component<"sections.scan-guide">
+  component: Guide
 }) {
   const tabs = component.tabs ?? []
 
@@ -99,7 +101,7 @@ export function StrapiScanGuide({
               forceMount
               className="data-[state=inactive]:hidden"
             >
-              <Pane tab={tab} bookLabel={component.bookLabel} />
+              <Pane tab={tab} guide={component} />
             </TabPanel>
           ))}
         </TabRoot>
@@ -108,19 +110,14 @@ export function StrapiScanGuide({
   )
 }
 
-/** A tab's pane: what the scan shows for it, and the study to book. */
-function Pane({
-  tab,
-  bookLabel,
-}: {
-  readonly tab: Tab
-  readonly bookLabel?: string | null
-}) {
+/** A tab's pane: what the scan shows for it, and the studies to book. */
+function Pane({ tab, guide }: { readonly tab: Tab; readonly guide: Guide }) {
   const points = (tab.points ?? "")
     .split("\n")
     .map((point) => point.trim())
     .filter(Boolean)
-  const price = tab.price
+  const studies = tab.studies ?? []
+  const price = guide.price
 
   return (
     <div className="flex flex-wrap gap-5 rounded-[28px] bg-[#f2f4f8] px-4.5 py-6 lg:gap-10 lg:rounded-[48px] lg:p-12">
@@ -159,7 +156,7 @@ function Pane({
         )}
       </div>
 
-      {price && (
+      {studies.length > 0 && (
         <div className="flex min-w-0 flex-[1_1_18.75rem] flex-col">
           <div className="tab-card flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_18px_40px_-26px_rgba(6,47,58,.4)]">
             <div className="relative flex h-45 items-end justify-center overflow-hidden bg-[linear-gradient(160deg,#eef5f7_0%,#dcebf0_100%)] lg:h-55">
@@ -180,21 +177,43 @@ function Pane({
               )}
             </div>
             <div className="flex flex-1 flex-col gap-3 px-6 pt-5.5 pb-6">
-              <span className="text-sm text-[#8a95a0]">
-                Рекомендоване дослідження
-              </span>
-              <span className="text-brand-ink text-[1.1875rem]/[1.35] font-semibold text-pretty">
-                {price.name}
-              </span>
-              <div className="mt-auto flex items-center justify-between gap-3 pt-1.5">
-                <span className="flex items-baseline gap-1.5">
-                  <span className="text-brand-teal text-[1.875rem] font-semibold">
-                    {formatAmount(price.amount ?? 0, price.amountTo)}
+              <span className="text-sm text-[#8a95a0]">Можуть знадобитися</span>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {studies.map((study) => (
+                  <li
+                    key={study.id}
+                    className="text-brand-ink inline-flex items-center gap-2 rounded-full bg-[#f2f4f8] py-1.5 pr-3 pl-1.5 text-sm/[1.3] font-semibold"
+                  >
+                    <span className="text-brand-teal rounded-full bg-white px-2 py-0.75 text-[0.6875rem] font-bold tracking-[0.04em]">
+                      {study.tag}
+                    </span>
+                    {study.name}
+                  </li>
+                ))}
+              </ul>
+              {guide.note && (
+                <p className="m-0 text-sm/[1.5] text-pretty text-[#5f6b73]">
+                  {guide.note}
+                </p>
+              )}
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1.5">
+                {price && (
+                  <span className="flex flex-col gap-0.5">
+                    {guide.priceNote && (
+                      <span className="text-[0.8125rem] text-[#5f6b73]">
+                        {guide.priceNote}
+                      </span>
+                    )}
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="text-brand-teal text-[1.875rem] font-semibold">
+                        {formatAmount(price.amount ?? 0, price.amountTo)}
+                      </span>
+                      <span className="text-base text-[#5f6b73]">грн</span>
+                    </span>
                   </span>
-                  <span className="text-base text-[#5f6b73]">грн</span>
-                </span>
+                )}
                 <BookPill
-                  label={bookLabel || "Записатися"}
+                  label={guide.bookLabel || "Записатися"}
                   location="scan-guide"
                   className="h-12 px-5.5"
                 />
