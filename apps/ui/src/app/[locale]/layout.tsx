@@ -117,6 +117,14 @@ export default async function RootLayout({
          })};
        `}
         </Script>
+        {/* The screen's height on arrival, as --screen-h, kept until the
+            width changes (a turn of the phone). In-app browsers such as
+            Telegram's fold their bars away on scroll by resizing the page
+            itself, so even `svh` follows them there, and the photo hero
+            sized by it kept rescaling its picture as the reader scrolled. */}
+        <Script id="screen-height" strategy="beforeInteractive">
+          {`(function(){var d=document.documentElement,w=0;function f(){if(innerWidth===w)return;w=innerWidth;d.style.setProperty("--screen-h",innerHeight+"px")}f();addEventListener("resize",f)})()`}
+        </Script>
       </head>
       <body className="min-h-screen font-sans antialiased">
         <TrackingScripts />

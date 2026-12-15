@@ -741,10 +741,13 @@ function Wrapper({
           // or not its copy fills it — the frame's 746, and the homepage's
           // 800 — but never more than the screen shows at once, since the
           // button stands on the hero's floor and has to be seen there.
-          // `svh` is the screen with the browser's own bars at their
-          // largest, which is what a reader gets on arrival.
-          hasTrail && !isBarePhoto && "max-lg:min-h-[min(46.625rem,100svh)]",
-          hasBottomRow && "min-h-[min(50rem,100svh)] lg:min-h-200",
+          // --screen-h is the screen as the reader arrives, held still while
+          // they scroll (see the root layout); `svh` stands in until it is set.
+          hasTrail &&
+            !isBarePhoto &&
+            "max-lg:min-h-[min(46.625rem,var(--screen-h,100svh))]",
+          hasBottomRow &&
+            "min-h-[min(50rem,var(--screen-h,100svh))] lg:min-h-200",
           isBarePhoto && "max-lg:min-h-112.5"
         )}
       >
