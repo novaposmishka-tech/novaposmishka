@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_shared_scan_studies",
+  "info": {
+    "displayName": "Scan study",
+    "icon": "search",
+    "description": "A study a scan-guide tab may call for: its kind, shown as a small mark (2D, 3D or ТРГ), and its name."
+  },
+  "options": {},
+  "attributes": {
+    "tag": {
+      "type": "string",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "config": {}
+}

@@ -21,14 +21,28 @@ const CANALS = "КТ кореневих каналів 2-3 зубів"
 const TRG_SIDE = "Телерентгенографія (ТРГ) у боковій проекції"
 const TRG_FRONT = "ТРГ у прямій проекції"
 
-const tab = (name, icon, photo, kicker, headline, points, study) => ({
+/** A study a scan-guide tab may call for, with its mark: 2D, 3D or ТРГ. */
+const study = (tag, name) => ({ tag, name })
+
+const STUDY = {
+  jaw: study("3D", "КТ щелепи"),
+  canals: study("3D", "КТ кореневих каналів"),
+  joint: study("3D", "КТ суглобу (СНЩС)"),
+  panorama: study("2D", "Панорамний знімок (ОПТГ)"),
+  trgSide: study("ТРГ", "ТРГ у боковій проекції"),
+  trgFront: study("ТРГ", "ТРГ у прямій проекції"),
+}
+
+// A tab names the studies it may call for, not one: the doctor picks which
+// after an examination.
+const tab = (name, icon, photo, kicker, headline, points, studies) => ({
   name,
   icon: image(icon, ""),
   photo: image(photo, ""),
   kicker,
   headline,
   points: points.join("\n"),
-  price: priceRef(study),
+  studies,
 })
 
 export const diagnosticsPage = {
@@ -126,7 +140,12 @@ export const diagnosticsPage = {
     {
       __component: "sections.scan-guide",
       title: "Що покаже 3D-знімок",
-      description: "Оберіть, що вас турбує — підкажемо потрібне дослідження.",
+      description:
+        "Оберіть напрямок лікування — покажемо, що лікар побачить на знімку. Вид дослідження підбирає лікар після огляду.",
+      note: "Яке саме дослідження потрібне — визначить лікар після огляду. Іноді достатньо одного знімка, іноді потрібно поєднати кілька.",
+      priceNote: "Будь-яке дослідження",
+      // The studies are kept at one price; the panoramic one stands for it.
+      price: priceRef(PANORAMA),
       bookLabel: "Записатися →",
       tabs: [
         tab(
@@ -141,7 +160,7 @@ export const diagnosticsPage = {
             "Чи потрібна кісткова пластика або синус-ліфтинг",
             "Позиція й кут імпланта з точністю до 0,5 мм",
           ],
-          JAW
+          [STUDY.jaw, STUDY.panorama]
         ),
         tab(
           "Лікування каналів",
@@ -155,7 +174,7 @@ export const diagnosticsPage = {
             "Кісти та гранульоми з точним розміром",
             "Якість попереднього пломбування",
           ],
-          CANALS
+          [STUDY.canals, STUDY.panorama]
         ),
         tab(
           "Ортодонтія",
@@ -169,7 +188,7 @@ export const diagnosticsPage = {
             "Симетрія обличчя та суглобів",
             "Об’єм дихальних шляхів",
           ],
-          TRG_SIDE
+          [STUDY.trgSide, STUDY.trgFront, STUDY.panorama]
         ),
         tab(
           "Протезування",
@@ -183,7 +202,7 @@ export const diagnosticsPage = {
             "Якість кістки під імпланти",
             "Співвідношення щелеп і висота прикусу",
           ],
-          PANORAMA
+          [STUDY.panorama, STUDY.jaw, STUDY.canals]
         ),
         tab(
           "Суглоби та ЛОР",
@@ -197,7 +216,7 @@ export const diagnosticsPage = {
             "Стан гайморових пазух",
             "Запалення пазух зубного походження",
           ],
-          JOINT
+          [STUDY.joint, STUDY.trgFront, STUDY.panorama]
         ),
       ],
     },

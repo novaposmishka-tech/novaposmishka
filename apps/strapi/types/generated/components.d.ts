@@ -1153,7 +1153,7 @@ export interface SectionsComparison extends Struct.ComponentSchema {
 export interface SectionsScanGuide extends Struct.ComponentSchema {
   collectionName: "components_sections_scan_guides"
   info: {
-    description: "«What a scan shows»: a tab for each concern, and under them the chosen tab's points beside a card with the study recommended for it and its price."
+    description: "«What a scan shows»: a tab for each treatment, and under them the chosen tab's points beside a card with the studies it may call for, a note that the doctor picks which, and the one price any study costs."
     displayName: "Scan guide"
     icon: "search"
   }
@@ -1161,6 +1161,11 @@ export interface SectionsScanGuide extends Struct.ComponentSchema {
     bookLabel: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<"Записатися →">
     description: Schema.Attribute.Text
+    note: Schema.Attribute.Text &
+      Schema.Attribute.DefaultTo<"Яке саме дослідження потрібне — визначить лікар після огляду. Іноді достатньо одного знімка, іноді потрібно поєднати кілька.">
+    price: Schema.Attribute.Relation<"oneToOne", "api::price.price">
+    priceNote: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<"Будь-яке дослідження">
     tabs: Schema.Attribute.Component<"shared.scan-tab", true>
     title: Schema.Attribute.String &
       Schema.Attribute.Required
@@ -1287,7 +1292,7 @@ export interface SharedComparisonRow extends Struct.ComponentSchema {
 export interface SharedScanTab extends Struct.ComponentSchema {
   collectionName: "components_shared_scan_tabs"
   info: {
-    description: "One tab of «what a scan shows»: the concern it answers, what the scan shows for it, and the study recommended, which is an entry of the price list — its name and price are shown from there. The points are written one per line."
+    description: "One tab of «what a scan shows»: the concern it answers, what the scan shows for it, and the studies it may call for — the doctor picks which. The points are written one per line."
     displayName: "Scan tab"
     icon: "search"
   }
@@ -1299,7 +1304,22 @@ export interface SharedScanTab extends Struct.ComponentSchema {
       Schema.Attribute.Required
     photo: Schema.Attribute.Component<"utilities.basic-image", false>
     points: Schema.Attribute.Text
-    price: Schema.Attribute.Relation<"oneToOne", "api::price.price">
+    studies: Schema.Attribute.Component<"shared.scan-study", true>
+  }
+}
+
+export interface SharedScanStudy extends Struct.ComponentSchema {
+  collectionName: "components_shared_scan_studies"
+  info: {
+    description: "A study a scan-guide tab may call for: its kind, shown as a small mark (2D, 3D or ТРГ), and its name."
+    displayName: "Scan study"
+    icon: "search"
+  }
+  attributes: {
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required
+    tag: Schema.Attribute.String &
+      Schema.Attribute.Required
   }
 }
 
@@ -1382,6 +1402,7 @@ declare module "@strapi/strapi" {
       "shared.device-chip": SharedDeviceChip
       "shared.comparison-row": SharedComparisonRow
       "shared.scan-tab": SharedScanTab
+      "shared.scan-study": SharedScanStudy
       "shared.dose-bar": SharedDoseBar
       "shared.timeline-step": SharedTimelineStep
       "shared.price-card": SharedPriceCard

@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Scan guide",
     "icon": "search",
-    "description": "«What a scan shows»: a tab for each concern, and under them the chosen tab's points beside a card with the study recommended for it and its price."
+    "description": "«What a scan shows»: a tab for each treatment, and under them the chosen tab's points beside a card with the studies it may call for, a note that the doctor picks which, and the one price any study costs."
   },
   "options": {},
   "attributes": {
@@ -18,6 +18,19 @@
       "type": "component",
       "repeatable": true,
       "component": "shared.scan-tab"
+    },
+    "note": {
+      "type": "text",
+      "default": "Яке саме дослідження потрібне — визначить лікар після огляду. Іноді достатньо одного знімка, іноді потрібно поєднати кілька."
+    },
+    "priceNote": {
+      "type": "string",
+      "default": "Будь-яке дослідження"
+    },
+    "price": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::price.price"
     },
     "bookLabel": {
       "type": "string",

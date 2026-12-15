@@ -74,10 +74,10 @@ const populateOverrides = [
     overridePopulate: { price: { fields: ["amount", "amountTo"] } },
   },
   {
-    // The study a scan tab recommends, as its card names and prices it.
-    componentUid: "shared.scan-tab",
+    // The one price any study costs, which the scan guide's cards quote.
+    componentUid: "sections.scan-guide",
     mergeWithGeneratedPopulate: true,
-    overridePopulate: { price: { fields: ["name", "amount", "amountTo"] } },
+    overridePopulate: { price: { fields: ["amount", "amountTo"] } },
   },
   {
     // The study a price card shows, by its name and price in the list.

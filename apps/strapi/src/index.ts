@@ -14,6 +14,7 @@ import { linkDoctors } from "./migrations/doctor-links"
 import { addDoctorPages } from "./migrations/doctor-pages"
 import { fillPriceCatalog } from "./migrations/price-catalog"
 import { addPricesMenuLink } from "./migrations/prices-menu"
+import { addScanGuideStudies } from "./migrations/scan-guide-studies"
 import { logger } from "./utils/logging"
 
 export default {
@@ -75,4 +76,5 @@ async function runStartupMigrations(strapi: Core.Strapi) {
   // Before the doctors' pages, whose works blocks are written without chips.
   await keepCaseStudyChips(strapi)
   await addDoctorPages(strapi)
+  await addScanGuideStudies(strapi)
 }
