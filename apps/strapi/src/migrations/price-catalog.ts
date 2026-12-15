@@ -179,6 +179,50 @@ export async function pickProcedurePrices(
 }
 
 /**
+ * Whether the price table of each procedure page of those slugs that has one
+ * picks a line: false where the list is not made yet, or has none of the
+ * lines a table names (a category renamed, say) — a migration that picks
+ * them then tries again at the next start.
+ */
+export async function procedureTablesPicked(
+  strapi: Core.Strapi,
+  slugs: Iterable<string>
+) {
+  const only = new Set(slugs)
+  const placed = (await placedTables(strapi)).filter(
+    ({ path }) =>
+      isProcedurePath(path) &&
+      only.has(lastPart(path)) &&
+      PROCEDURE_PRICES[lastPart(path)]
+  )
+
+  if (placed.length === 0) {
+    return true
+  }
+
+  const block = strapi.db.metadata.get("sections.price-list")
+  const picks = (block.attributes.prices as { joinTable?: JoinTable }).joinTable
+
+  if (!picks) {
+    throw new Error("The price table's prices have no join table")
+  }
+
+  const owner = picks.joinColumn.name
+  const rows = (await tables(
+    strapi,
+    strapi.db.connection
+  )(picks.name)
+    .whereIn(
+      owner,
+      placed.map((entry) => entry.block)
+    )
+    .distinct(owner)) as Record<string, number>[]
+  const picked = new Set(rows.map((row) => Number(row[owner])))
+
+  return placed.every((entry) => picked.has(Number(entry.block)))
+}
+
+/**
  * The paths of the direction pages the list has categories for. A direction
  * it has none for (its page renamed, say) keeps its typed table: the page
  * would otherwise be left with no prices at all.

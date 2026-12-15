@@ -7,16 +7,7 @@
  * from Pixabay, as seed/baseline/card-photos.mjs lists them).
  */
 
-export type ProcedurePageText = {
-  name: string
-  slug: string
-  intro: string
-  symptoms: [title: string, icon: string][]
-  steps: [title: string, text: string][]
-  faq: [question: string, answer: string][]
-  /** What the photographs show, for the symptom (s) and step (k) cards. */
-  photos: { s: string[]; k: string[] }
-}
+import type { ProcedurePageText } from "./procedure-pages"
 
 export const KIDS_PAGES: ProcedurePageText[] = [
   {
