@@ -10,6 +10,7 @@ import { registerUserSubscriber } from "./lifeCycles/user"
 import { keepCaseStudyChips } from "./migrations/case-study-chips"
 import { updateDiagnosticsPrices } from "./migrations/diagnostics-prices"
 import { replaceDirectionLists } from "./migrations/direction-lists"
+import { addDirectionBlocks } from "./migrations/direction-pages"
 import { fixDoctorCredentials } from "./migrations/doctor-credentials"
 import { linkDoctors } from "./migrations/doctor-links"
 import { addDoctorPages } from "./migrations/doctor-pages"
@@ -85,4 +86,5 @@ async function runStartupMigrations(strapi: Core.Strapi) {
   // After the price list, whose lines the new pages' tables pick.
   await addKidsProcedurePages(strapi)
   await addGnathologyPages(strapi)
+  await addDirectionBlocks(strapi)
 }
