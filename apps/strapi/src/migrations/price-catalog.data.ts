@@ -418,6 +418,13 @@ export const CATALOG: CatalogCategory[] = [
       ["Стабілізуюча сплінт-капа", 6500],
     ],
   },
+  {
+    direction: "hnatolohiia",
+    name: "Бруксизм",
+    subdirection: "kapa-vid-bruksyzmu",
+    linkLabel: "Про капу від бруксизму",
+    prices: [["Капа від бруксизму", 3500]],
+  },
 ]
 
 /** Each direction's heading on the prices page, by the slug of its page. */
@@ -450,6 +457,7 @@ const K = "khirurhiia"
 const OD = "ortodontiia"
 const P = "parodontolohiia"
 const D = "dytiacha-stomatolohiia"
+const H = "hnatolohiia"
 
 /**
  * The lines each procedure page's table shows, by the slug of its page, in
@@ -643,5 +651,9 @@ export const PROCEDURE_PRICES: Record<string, Pick[]> = {
     [null, "Обстеження", "Розгорнута консультація"],
     [null, "Обстеження", "КТ скронево-нижньощелепного суглобу (1 сторона)"],
     [OD, "Апарати та капи", "Каппа суглобова"],
+  ],
+  "kapa-vid-bruksyzmu": [
+    [H, "Діагностика", "Консультація гнатолога"],
+    [H, "Бруксизм", "Капа від бруксизму"],
   ],
 }

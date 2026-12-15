@@ -14,6 +14,7 @@
  * sub-service pages of its direction under itself.
  */
 
+import { CARD_PHOTOS } from "./card-photos.mjs"
 import { DIRECTION_DOCTORS, doctorsBlock } from "./doctor-links.mjs"
 import { priceList } from "./prices.mjs"
 import {
@@ -104,6 +105,49 @@ function subservices(title, description = null) {
     description,
   }
 }
+
+/**
+ * The gnathology page's words for search and its blocks below the list of
+ * procedures: what people ask about the jaw, December 2026. The start-up
+ * migration src/migrations/gnathology-pages.ts gives the live page the same
+ * (./gnathology-pages-data.ts there).
+ */
+const GNATHOLOGY_DESCRIPTION =
+  "Болить, клацає чи хрустить щелепа, скрегочете зубами вночі? Гнатолог у Житомирі знайде причину та підбере лікування. Консультація — від 500 грн."
+
+const GNATHOLOGY_SIGNS = [
+  ["Болить щелепа при жуванні чи розмові", "pain"],
+  ["Щелепа клацає, хрустить або заклинює", "click"],
+  ["Часто болить голова, скроні чи вуха", "head"],
+  ["Скрегіт зубами вночі, стерті зуби", "tooth"],
+]
+
+const GNATHOLOGY_FAQ = [
+  [
+    "Хто такий гнатолог?",
+    "Стоматолог, який лікує скронево-нижньощелепний суглоб (СНЩС), жувальні м’язи та прикус як одну систему. До нього звертаються, коли болить чи клацає щелепа, зуби стираються від скреготу або часто болить голова без видимої причини.",
+  ],
+  [
+    "Чим гнатолог відрізняється від ортодонта?",
+    "Ортодонт вирівнює зуби та прикус, а гнатолог відповідає за те, як працюють суглоб і м’язи щелепи. Часто потрібні обидва — тому наш гнатолог також ортодонт і бачить проблему повністю.",
+  ],
+  [
+    "До якого лікаря звернутися, якщо болить щелепа?",
+    "Якщо біль не пов’язаний із хворим зубом — до гнатолога. Він перевірить суглоб, м’язи та прикус і знайде причину болю.",
+  ],
+  [
+    "Чому клацає або хрустить щелепа?",
+    "Найчастіше через зміщення суглобового диска, перенапругу м’язів або неправильний прикус. Іноді клацання з’являється після брекетів чи протезування. Без лікування воно може перейти в біль та обмеження відкривання рота.",
+  ],
+  [
+    "Скільки триває лікування?",
+    "Діагностика займає 1–2 візити, сплінт-терапія — зазвичай від 3 до 12 місяців. Точний план лікар складе після обстеження.",
+  ],
+  [
+    "Скільки коштує консультація гнатолога?",
+    "500–700 грн. Ціни на діагностику та сплінт-терапію — у таблиці нижче.",
+  ],
+]
 
 /** The card on the homepage each page belongs to, and its path. */
 export const SERVICE_SLUGS = [
@@ -394,9 +438,10 @@ export const servicePages = [
     title: "Гнатолог в Житомирі",
     breadcrumbTitle: "Гнатологія",
     seo: {
-      metaTitle: "Гнатолог в Житомирі",
-      metaDescription:
-        "Гнатологічне лікування може усунути біль та дискомфорт у щелепі, відновивши її правильну функцію. Наш гнатолог допоможе Вам визначити причину проблеми та п",
+      // Names the joint, the grinding and the price, as people search for
+      // them (src/migrations/gnathology-pages-data.ts).
+      metaTitle: "Гнатолог в Житомирі: лікування СНЩС і бруксизму",
+      metaDescription: GNATHOLOGY_DESCRIPTION,
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
       canonicalUrl: "/poslugy/hnatolohiia",
@@ -404,8 +449,7 @@ export const servicePages = [
         "@context": "https://schema.org",
         "@type": "MedicalProcedure",
         name: "Гнатологія",
-        description:
-          "Гнатологічне лікування може усунути біль та дискомфорт у щелепі, відновивши її правильну функцію. Наш гнатолог допоможе Вам визначити причину проблеми та п",
+        description: GNATHOLOGY_DESCRIPTION,
         provider: {
           "@type": "Dentist",
           name: CLINIC_NAME,
@@ -425,6 +469,34 @@ export const servicePages = [
         ],
       },
       subservices("Що Ви повинні знати про гнатологію:"),
+      {
+        __component: "sections.symptoms",
+        title: "Коли варто звернутися до гнатолога",
+        items: GNATHOLOGY_SIGNS.map(([title, icon], index) => ({
+          title,
+          icon,
+          image: image(
+            `card-hnatolohiia-s${index + 1}`,
+            CARD_PHOTOS.hnatolohiia.s[index]
+          ),
+        })),
+        callToAction: {
+          name: "Впізнали себе? Запишіться на огляд",
+          description: "Огляд і план лікування — за 1 візит",
+          link: anchor("Записатися на огляд", "#lead-form-section"),
+        },
+      },
+      {
+        __component: "sections.faq",
+        layout: "cards",
+        title: "Часті запитання про гнатологію",
+        subTitle:
+          "Не знайшли відповіді? Залиште заявку або зателефонуйте — адміністратор підкаже чи з’єднає з лікарем.",
+        accordions: GNATHOLOGY_FAQ.map(([question, answer]) => ({
+          question,
+          answer,
+        })),
+      },
       doctorsBlock(DIRECTION_DOCTORS),
       priceList("Ціни на гнатологічні послуги"),
     ],

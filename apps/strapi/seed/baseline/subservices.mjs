@@ -79,6 +79,7 @@ function subservicePage({
   name,
   slug,
   direction,
+  metaTitle,
   intro,
   symptoms,
   steps,
@@ -94,7 +95,7 @@ function subservicePage({
     title: `${name} в Житомирі`,
     breadcrumbTitle: name,
     seo: {
-      metaTitle: `${name} в Житомирі — «${CLINIC_NAME}»`,
+      metaTitle: metaTitle ?? `${name} в Житомирі — «${CLINIC_NAME}»`,
       metaDescription: intro,
       applicationName: CLINIC_NAME,
       metaRobots: "index,follow",
