@@ -90,11 +90,13 @@ function buildCsp({
       "https://*.google-analytics.com",
       "https://*.analytics.google.com",
       "https://*.googletagmanager.com",
-      // Example — Google Ads (uncomment if used):
-      // "https://www.googleadservices.com",
-      // "https://pagead2.googlesyndication.com",
-      // "https://*.doubleclick.net",
-      // "https://www.google.com",
+      // With the GA4 property linked to Google Ads (and Google signals on),
+      // the tag also sends its hits to analytics.google.com, www.google.com
+      // and stats.g.doubleclick.net: what lets Ads tie a lead to the ad
+      // click. `*.analytics.google.com` does not cover the bare host.
+      "https://*.google.com",
+      "https://*.g.doubleclick.net",
+      "https://*.google.com.ua",
     ].join(" "),
     // The contact page frames a Google map, and Tag Manager frames itself for
     // visitors without JavaScript. Named exactly, not a wildcard.
