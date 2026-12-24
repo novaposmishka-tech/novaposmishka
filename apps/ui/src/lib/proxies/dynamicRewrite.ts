@@ -66,8 +66,11 @@ export const dynamicRewrite = (
     return null
   }
 
+  // Absolute, from the root: a relative path would be resolved against the
+  // request's own folder, so /poslugy/terapiia?x would be sent to
+  // /poslugy/uk/dynamic/poslugy/terapiia — a page that does not exist.
   const rewriteUrl = new URL(
-    [locale, dynamicPrefix, rest].filter(Boolean).join("/"),
+    "/" + [locale, dynamicPrefix, rest].filter(Boolean).join("/"),
     req.url
   )
 
