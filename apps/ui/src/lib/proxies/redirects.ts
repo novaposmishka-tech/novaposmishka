@@ -1,4 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server"
+import {
+  type NextFetchEvent,
+  type NextRequest,
+  NextResponse,
+} from "next/server"
 
 import { logError } from "@/lib/logging"
 import { routing } from "@/lib/navigation"
@@ -8,7 +12,8 @@ import {
 } from "@/lib/redirects"
 
 export async function redirectsProxy(
-  req: NextRequest
+  req: NextRequest,
+  event: Pick<NextFetchEvent, "waitUntil">
 ): Promise<NextResponse | null> {
   if (!["GET", "HEAD"].includes(req.method)) {
     // Redirects are only meaningful for navigational/idempotent requests.
@@ -26,7 +31,8 @@ export async function redirectsProxy(
   try {
     redirect = await findRedirectForPath(
       req.nextUrl.pathname,
-      routing.defaultLocale
+      routing.defaultLocale,
+      (promise) => event.waitUntil(promise)
     )
   } catch (error) {
     logError(error, "[redirectsProxy] Redirect lookup failed")

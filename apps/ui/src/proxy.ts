@@ -1,4 +1,4 @@
-import type { NextRequest, NextResponse } from "next/server"
+import type { NextFetchEvent, NextRequest, NextResponse } from "next/server"
 import createMiddleware from "next-intl/middleware"
 
 import { routing } from "@/lib/navigation"
@@ -16,7 +16,8 @@ const intlProxy = createMiddleware(routing)
 // Ordered guards run before the intl fallback; the first to return a response
 // wins. Each returns null to defer to the next.
 const proxies: ((
-  req: NextRequest
+  req: NextRequest,
+  event: NextFetchEvent
 ) => NextResponse | null | Promise<NextResponse | null>)[] = [
   basicAuth,
   httpsRedirect,
@@ -26,12 +27,12 @@ const proxies: ((
   (req) => dynamicRewrite(req, intlProxy),
 ]
 
-export default async function proxy(req: NextRequest) {
+export default async function proxy(req: NextRequest, event: NextFetchEvent) {
   // First proxy to return a response wins; intlProxy always returns one, so the
   // chain never resolves to null.
   let response: NextResponse | null = null
   for (const runProxy of proxies) {
-    response = await runProxy(req)
+    response = await runProxy(req, event)
     if (response) break
   }
   response ??= intlProxy(req)

@@ -1,9 +1,14 @@
 import { normalizePageFullPath } from "@repo/shared-data"
 
+import { getEnvVar } from "@/lib/env-vars"
+import { isProduction } from "@/lib/general-helpers"
 import { logError, logger } from "@/lib/logging"
 import { fetchRedirects } from "@/lib/strapi-api/content/server"
 
-type RedirectRecord = Awaited<ReturnType<typeof fetchRedirects>>[number]
+type RedirectRecord = Pick<
+  Awaited<ReturnType<typeof fetchRedirects>>[number],
+  "source" | "destination"
+>
 
 type RedirectCacheEntry = {
   expiresAt: number
@@ -11,6 +16,10 @@ type RedirectCacheEntry = {
 }
 
 const REDIRECTS_CACHE_TTL_MS = 2 * 60 * 1000 // 2 minutes
+const ROUTE_TIMEOUT_MS = 3000
+const ROUTE_SHORT_SKIP_MS = 30 * 1000 // 30 seconds
+const ROUTE_LONG_SKIP_MS = 10 * 60 * 1000 // 10 minutes
+let routeSkippedUntil = 0
 let redirectCache: RedirectCacheEntry | undefined
 
 // One in-flight fetch is shared by all concurrent requests. Without this guard,
@@ -21,13 +30,17 @@ let redirectFetchPromise: Promise<RedirectRecord[]> | undefined
 // Returns the best redirect record for the requested path. Default-locale URLs
 // can be visited with or without the locale prefix, so matching is done against
 // both normalized candidates while preserving preference order.
+//
+// `waitUntil` keeps the instance running until a background refresh ends. A
+// host that pauses it once the response is sent would otherwise cut it off.
 export async function findRedirectForPath(
   path: string,
-  defaultLocale: string
+  defaultLocale: string,
+  waitUntil?: (promise: Promise<unknown>) => void
 ): Promise<RedirectRecord | null> {
   const cached = redirectCache
   const sources = getRedirectSourceCandidates(path, defaultLocale)
-  const redirects = await getCachedRedirects()
+  const redirects = await getCachedRedirects(waitUntil)
   const redirect = findRedirectInList(redirects, sources)
 
   if (redirect || !cached || cached.expiresAt > Date.now()) {
@@ -45,10 +58,13 @@ export async function findRedirectForPath(
 
 export function clearRedirectCache() {
   redirectCache = undefined
+  routeSkippedUntil = 0
   redirectFetchPromise = undefined
 }
 
-async function getCachedRedirects() {
+async function getCachedRedirects(
+  waitUntil?: (promise: Promise<unknown>) => void
+) {
   const cached = redirectCache
 
   if (cached && cached.expiresAt > Date.now()) {
@@ -59,13 +75,15 @@ async function getCachedRedirects() {
   // Expired cache serves stale data immediately and refreshes in the background;
   // redirects are low-churn content, and avoiding request latency spikes in the
   // proxy is more valuable than blocking on every TTL boundary.
-  void refreshRedirects()
+  const refresh = refreshRedirects()
 
   if (cached) {
+    waitUntil?.(refresh)
+
     return cached.redirects
   }
 
-  return redirectFetchPromise ?? []
+  return refresh
 }
 
 // Stores the whole published redirect list as one small object. The site is
@@ -80,6 +98,71 @@ function cacheRedirects(redirects: RedirectRecord[]) {
   return redirects
 }
 
+/**
+ * Reads the list, in production through the site's own redirects route, which
+ * serves it from the CMS cache. Proxy fetches skip Next's Data Cache, so
+ * asking Strapi from here would query the database on every refresh and never
+ * let it go idle.
+ *
+ * Elsewhere Strapi is asked directly: a preview can carry the production
+ * address while reading a Strapi of its own.
+ */
+async function loadRedirects(): Promise<RedirectRecord[]> {
+  // The configured address, not the request's Host header, which a caller
+  // could point at a server of their own.
+  const siteUrl = getEnvVar("APP_PUBLIC_URL")
+  const secret = getEnvVar("STRAPI_REVALIDATE_SECRET")
+  if (
+    !isProduction() ||
+    !siteUrl ||
+    !secret ||
+    routeSkippedUntil > Date.now()
+  ) {
+    return fetchRedirects()
+  }
+
+  let response: Response | undefined
+  let failure: unknown
+  try {
+    response = await fetch(new URL("/api/redirects", siteUrl), {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${secret}` },
+      signal: AbortSignal.timeout(ROUTE_TIMEOUT_MS),
+    })
+
+    if (response.ok) {
+      return (await response.json()) as RedirectRecord[]
+    }
+
+    failure = new Error(`The redirects route answered ${response.status}`)
+  } catch (error) {
+    failure = error
+  }
+
+  // The route is fine and Strapi is not; asking again would only add to its
+  // load.
+  if (response?.status === 503) {
+    throw failure
+  }
+
+  // A slow answer or a server error passes, and Strapi may just be waking up.
+  // Anything else — a container that cannot call its own address, a login page
+  // in front of it — will not mend soon, so visitors stop waiting on it.
+  const timedOut = failure instanceof Error && failure.name === "TimeoutError"
+  const passing = timedOut || (response !== undefined && response.status >= 500)
+  routeSkippedUntil =
+    Date.now() + (passing ? ROUTE_SHORT_SKIP_MS : ROUTE_LONG_SKIP_MS)
+  logError(failure, "[redirects] The redirects route failed, skipping it")
+
+  // With a list to serve meanwhile, do not ask a waking Strapi twice at once.
+  // Without one, an old address would answer 404, so wait for Strapi.
+  if (timedOut && redirectCache) {
+    throw failure
+  }
+
+  return fetchRedirects()
+}
+
 // Refresh failures should not break navigation. If Strapi is temporarily down,
 // keep serving the last known redirect list until a later refresh succeeds.
 //
@@ -90,7 +173,7 @@ function cacheRedirects(redirects: RedirectRecord[]) {
 // which lets the miss path spawn a redundant Strapi fetch.
 function refreshRedirects() {
   /* eslint-disable unicorn/prefer-await -- promise chain is intentional, see note above */
-  redirectFetchPromise ??= fetchRedirects()
+  redirectFetchPromise ??= loadRedirects()
     .then(cacheRedirects)
     .catch((error: unknown) => {
       logError(error, "[redirects] Failed to refresh redirect cache")

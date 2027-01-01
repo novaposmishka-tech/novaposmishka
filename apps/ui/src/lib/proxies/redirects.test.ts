@@ -22,6 +22,8 @@ vi.mock("@/lib/strapi-api/content/server", () => ({
   fetchRedirects: vi.fn().mockResolvedValue([]),
 }))
 
+vi.mock("@/lib/env-vars", () => ({ getEnvVar: vi.fn() }))
+
 vi.mock("@/lib/logging", () => ({
   logger: {
     trace: vi.fn(),
@@ -47,6 +49,8 @@ vi.mock("@/lib/redirects", async () => {
 
 import { redirectsProxy } from "./redirects"
 
+const event = { waitUntil: vi.fn() }
+
 describe("redirectsProxy", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -59,19 +63,25 @@ describe("redirectsProxy", () => {
     })
 
     const response = await redirectsProxy(
-      new NextRequest("https://www.test/en/old-page?utm=test")
+      new NextRequest("https://www.test/en/old-page?utm=test"),
+      event
     )
 
     expect(response?.status).toBe(307)
     expect(response?.headers.get("location")).toBe(
       "https://www.test/new-page?utm=test"
     )
-    expect(findRedirectForPathMock).toHaveBeenCalledWith("/en/old-page", "en")
+    expect(findRedirectForPathMock).toHaveBeenCalledWith(
+      "/en/old-page",
+      "en",
+      expect.any(Function)
+    )
   })
 
   it("continues when no redirect is found", async () => {
     const response = await redirectsProxy(
-      new NextRequest("https://www.test/en/old-page")
+      new NextRequest("https://www.test/en/old-page"),
+      event
     )
 
     expect(response).toBeNull()
@@ -83,7 +93,8 @@ describe("redirectsProxy", () => {
     })
 
     const response = await redirectsProxy(
-      new NextRequest("https://www.test/en/old-page")
+      new NextRequest("https://www.test/en/old-page"),
+      event
     )
 
     expect(response).toBeNull()
@@ -91,7 +102,8 @@ describe("redirectsProxy", () => {
 
   it("ignores non-GET and non-HEAD requests", async () => {
     const response = await redirectsProxy(
-      new NextRequest("https://www.test/en/old-page", { method: "POST" })
+      new NextRequest("https://www.test/en/old-page", { method: "POST" }),
+      event
     )
 
     expect(response).toBeNull()
@@ -104,7 +116,8 @@ describe("redirectsProxy", () => {
         headers: {
           "next-router-prefetch": "1",
         },
-      })
+      }),
+      event
     )
 
     expect(response).toBeNull()

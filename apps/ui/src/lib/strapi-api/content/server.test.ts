@@ -1,24 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const { draftModeMock, fetchOneMock, fetchOneByFullPathMock } = vi.hoisted(
-  () => ({
+const { draftModeMock, fetchAllMock, fetchOneMock, fetchOneByFullPathMock } =
+  vi.hoisted(() => ({
     draftModeMock: vi.fn(),
+    fetchAllMock: vi.fn(),
     fetchOneMock: vi.fn(),
     fetchOneByFullPathMock: vi.fn(),
-  })
-)
+  }))
 
 vi.mock("server-only", () => ({}))
 vi.mock("next/headers", () => ({ draftMode: draftModeMock }))
 vi.mock("@/lib/logging", () => ({ logNonBlockingError: vi.fn() }))
 vi.mock("@/lib/strapi-api", () => ({
   PublicStrapiClient: {
+    fetchAll: fetchAllMock,
     fetchOne: fetchOneMock,
     fetchOneByFullPath: fetchOneByFullPathMock,
   },
 }))
 
-import { fetchFooter, fetchNavbar, fetchPage } from "./server"
+import { fetchFooter, fetchNavbar, fetchPage, fetchRedirects } from "./server"
 
 const PAGE_TAG = "strapi:api::page.page"
 
@@ -51,6 +52,18 @@ describe("fetchPage", () => {
 
     expect(lastRequestInit(fetchOneByFullPathMock)).toEqual({
       cache: "no-store",
+    })
+  })
+})
+
+describe("fetchRedirects", () => {
+  it("caches the list for an hour under the tag a redirect publish clears", async () => {
+    fetchAllMock.mockResolvedValue({ data: [] })
+
+    await fetchRedirects()
+
+    expect(fetchAllMock.mock.lastCall?.[2]).toEqual({
+      next: { revalidate: 3600, tags: ["strapi:api::redirect.redirect"] },
     })
   })
 })

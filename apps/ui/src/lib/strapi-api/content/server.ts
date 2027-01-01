@@ -29,7 +29,15 @@ import type { CustomFetchOptions } from "@/types/general"
  */
 const CMS_CACHE_SECONDS = 86_400
 
+/**
+ * Redirects are trusted for an hour, not a day. A publish clears them at once,
+ * but a signal can be lost or miss a write, and a wrong redirect sends
+ * visitors to the wrong page until the list is read again.
+ */
+const REDIRECTS_CACHE_SECONDS = 3600
+
 const PAGE_TAG = strapiCacheTag("api::page.page")
+const REDIRECT_TAG = strapiCacheTag("api::redirect.redirect")
 
 /**
  * The cache policy every public Strapi read shares: the day-long backstop
@@ -480,12 +488,11 @@ export async function fetchRedirects() {
       {
         status: "published",
       },
-      {
-        // Redirects are cached in-process by `src/lib/redirects.ts`. Avoid
-        // stacking Next's Data Cache underneath it, because proxy refreshes
-        // should decide freshness from the local stale-while-refresh cache.
-        cache: "no-store",
-      }
+      // Works when called from a route; the proxy, which has no Data Cache,
+      // reads this list through the redirects route.
+      cmsCache({ next: { revalidate: REDIRECTS_CACHE_SECONDS } }, [
+        REDIRECT_TAG,
+      ])
     )
 
     return response.data
